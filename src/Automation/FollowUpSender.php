@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Rehla\Automation;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Config;
 use Rehla\Exceptions\AutomationException;
 use Rehla\Jobs\SendAutomatedFollowUp;
@@ -67,28 +68,39 @@ final class FollowUpSender
 
         $providerTemplate = $options['provider_template'] ?? null;
 
-        $followUp = RehlaFollowUp::query()->create([
-            'trackable_type' => $user->getMorphClass(),
-            'trackable_id' => $user->getKey(),
-            'sender_name' => 'Automation',
-            'template_id' => $options['template_id'] ?? null,
-            'template_title' => $options['template_title'] ?? null,
-            'journey' => $options['journey'] ?? null,
-            'step' => $options['step'] ?? null,
-            'message' => $message,
-            'channel' => 'whatsapp',
-            'status' => RehlaFollowUp::STATUS_QUEUED,
-            'source' => RehlaFollowUp::SOURCE_AUTOMATION,
-            'rule_id' => $options['rule_id'] ?? null,
-            'provider' => $this->providers->defaultName(),
-            'idempotency_key' => $key,
-            'payload' => [
-                'phone' => $phone,
-                'template_name' => $providerTemplate['name'] ?? null,
-                'template_language' => $providerTemplate['language'] ?? null,
-                'template_params' => $providerTemplate['params'] ?? [],
-            ],
-        ]);
+        try {
+            $followUp = RehlaFollowUp::query()->create([
+                'trackable_type' => $user->getMorphClass(),
+                'trackable_id' => $user->getKey(),
+                'sender_name' => 'Automation',
+                'template_id' => $options['template_id'] ?? null,
+                'template_title' => $options['template_title'] ?? null,
+                'journey' => $options['journey'] ?? null,
+                'step' => $options['step'] ?? null,
+                'message' => $message,
+                'channel' => 'whatsapp',
+                'status' => RehlaFollowUp::STATUS_QUEUED,
+                'source' => RehlaFollowUp::SOURCE_AUTOMATION,
+                'rule_id' => $options['rule_id'] ?? null,
+                'provider' => $this->providers->defaultName(),
+                'idempotency_key' => $key,
+                'payload' => [
+                    'phone' => $phone,
+                    'template_name' => $providerTemplate['name'] ?? null,
+                    'template_language' => $providerTemplate['language'] ?? null,
+                    'template_params' => $providerTemplate['params'] ?? [],
+                ],
+            ]);
+        } catch (UniqueConstraintViolationException $e) {
+            // Two runs raced on the same idempotency key: the other one won.
+            $existing = $key !== null ? RehlaFollowUp::query()->where('idempotency_key', $key)->first() : null;
+
+            if ($existing === null) {
+                throw $e;
+            }
+
+            return $existing;
+        }
 
         $job = new SendAutomatedFollowUp((int) $followUp->getKey());
         $connection = Config::get('rehla.automation.queue.connection');

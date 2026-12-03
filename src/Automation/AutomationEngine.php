@@ -6,6 +6,7 @@ namespace Rehla\Automation;
 
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Config;
@@ -42,6 +43,10 @@ final class AutomationEngine
             $report->skip('*', '*', 'automation_disabled');
 
             return $report;
+        }
+
+        if (! $dryRun) {
+            $this->cancelStale($now);
         }
 
         /** @var class-string<Model> $userModel */
@@ -125,6 +130,11 @@ final class AutomationEngine
                                 'idempotency_key' => "{$rule->key}:user:{$id}:{$match['step']}:{$sendNumber}",
                                 'provider_template' => $this->providerTemplate($rule, $user, $match),
                             ]);
+                        } catch (UniqueConstraintViolationException) {
+                            // Another run queued this exact send first.
+                            $report->skip($rule->key, $id, 'duplicate');
+
+                            continue;
                         } catch (AutomationException $e) {
                             $report->skip($rule->key, $id, 'send_refused');
 
@@ -368,11 +378,14 @@ final class AutomationEngine
 
         $text ??= '';
 
+        $pairs = [];
+
         foreach ($this->values($rule, $user, $match) as $key => $value) {
-            $text = str_replace('{'.$key.'}', $value, $text);
+            $pairs['{'.$key.'}'] = $value;
         }
 
-        return $text;
+        // One pass: a user's name that contains "{step}" is not expanded again.
+        return strtr($text, $pairs);
     }
 
     /**
@@ -389,10 +402,27 @@ final class AutomationEngine
         $params = [];
 
         foreach ($rule->providerTemplate['params'] ?? [] as $placeholder) {
-            $params[] = $values[trim($placeholder, '{}')] ?? '';
+            // Meta rejects newlines, tabs and long runs of spaces in template parameters.
+            $params[] = trim((string) preg_replace('/\s+/u', ' ', $values[trim($placeholder, '{}')] ?? ''));
         }
 
         return ['name' => $rule->providerTemplate['name'], 'language' => $rule->providerTemplate['language'] ?? null, 'params' => $params];
+    }
+
+    /** A queued row whose job never ran (lost queue, stopped worker) would block the user forever. */
+    private function cancelStale(CarbonInterface $now): void
+    {
+        $hours = (int) Config::get('rehla.automation.stale_queued_hours', 24);
+
+        if ($hours < 1) {
+            return;
+        }
+
+        RehlaFollowUp::query()
+            ->where('source', RehlaFollowUp::SOURCE_AUTOMATION)
+            ->where('status', RehlaFollowUp::STATUS_QUEUED)
+            ->where('created_at', '<', $now->copy()->subHours($hours))
+            ->update(['status' => RehlaFollowUp::STATUS_CANCELLED, 'skip_reason' => 'stale']);
     }
 
     private function limit(string $key): ?int

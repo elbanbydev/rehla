@@ -141,7 +141,7 @@ composer check   # pint --test, phpstan level 8, pest
 MIT. See [LICENSE.md](LICENSE.md).
 
 
-## Automatic WhatsApp sending (optional, in progress)
+## Automatic WhatsApp sending (optional)
 
 Manual follow-up stays as it is. Automation is a separate, optional layer that is **off by default**. Every setting lives in `config/rehla.php` and env first; showing any of it in the panel is your choice.
 
@@ -211,4 +211,12 @@ Guards, in order, each skip counted with its reason: valid phone, consent (and n
 
 The panel has an **Automation** tab: rules from the database (add, edit, turn on or off, delete), config rules (read-only), a dry-run preview per rule (who would be messaged now, who is skipped and why) and the latest 50 automatic sends with delivery status. It is optional: set `rehla.panel.automation_tab` to `false` to hide it and close its routes. Everything it does is also possible from config and `rehla:automate`.
 
-Hardening and the final checklist come in the next release, so do not point automation at real users yet.
+### Before real users (checklist)
+
+1. Start with `REHLA_AUTOMATION_PROVIDER=log` and `php artisan rehla:automate --dry-run`; read the preview in the Automation tab.
+2. Collect opt-in (`Rehla::consent()->optIn($user)` when the user agrees), keep `rehla.consent.required` on.
+3. Create and get your Meta templates approved in Meta Business Manager; map them with `provider_template`.
+4. Set the webhook (verify token, app secret) so STOP replies and delivery status work, and test it with a number you own.
+5. Run a queue worker and the scheduler (`rehla:automate` every 5 to 15 minutes).
+6. Send to your own number first with a rule limited by `limits.per_run`.
+7. Optional: `rehla.automation.retention_days` with `Schedule::command('rehla:prune')->daily()` to delete old automatic rows. Queued sends that never ran are cancelled after `stale_queued_hours` (24).
