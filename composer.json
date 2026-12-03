@@ -1,6 +1,6 @@
 {
     "name": "elbanbydev/rehla",
-    "description": "Rehla (رحلة) - track where every user is in your site's journey: which steps they finished, which they started but never finished, and which they never touched, with a WhatsApp re-engagement panel. Experimental.",
+    "description": "Rehla (رحلة) - track where every user is in your site's journey (finished, started, never started), re-engage them with a WhatsApp panel, and optionally send rule-based automatic WhatsApp nudges with consent, quiet hours and a dry run. Experimental.",
     "keywords": [
         "laravel",
         "user-journey",
@@ -9,7 +9,10 @@
         "user-progress",
         "whatsapp",
         "egypt",
-        "rehla"
+        "rehla",
+        "whatsapp-automation",
+        "whatsapp-cloud-api",
+        "laravel-package"
     ],
     "license": "MIT",
     "require": {

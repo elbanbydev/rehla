@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed (metadata)
+- Refreshed the package description, keywords and README intro (EN and AR) to cover automatic sending; GitHub repo description and topics set.
+
 ### Changed (automation, phase E: hardening)
 - Placeholders expand in one pass (a user name containing `{step}` is no longer expanded); Meta template parameters are cleaned of newlines and repeated spaces.
 - Two overlapping runs cannot double-queue: a race on the idempotency key returns the existing row.
