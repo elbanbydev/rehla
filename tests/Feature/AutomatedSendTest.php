@@ -9,8 +9,10 @@ use Rehla\Automation\ProviderManager;
 use Rehla\Exceptions\AutomationException;
 use Rehla\Jobs\SendAutomatedFollowUp;
 use Rehla\Models\RehlaFollowUp;
+use Rehla\Services\ConsentManager;
 
 beforeEach(function () {
+    config()->set('rehla.consent.required', false);
     config()->set('rehla.automation.enabled', true);
     config()->set('rehla.automation.provider', 'meta');
     config()->set('rehla.automation.providers.meta.phone_number_id', '1');
@@ -19,7 +21,7 @@ beforeEach(function () {
 
 function runJob(int $id): void
 {
-    (new SendAutomatedFollowUp($id))->handle(app(ProviderManager::class));
+    (new SendAutomatedFollowUp($id))->handle(app(ProviderManager::class), app(ConsentManager::class));
 }
 
 it('refuses to queue while automation is disabled', function () {

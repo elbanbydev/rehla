@@ -9,6 +9,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Rehla\Data\UserProgress;
 use Rehla\Models\RehlaStepProgress;
+use Rehla\Services\ConsentManager;
 use Rehla\Services\JourneyRegistry;
 use Rehla\Services\ProgressQuery;
 use Rehla\Services\ProgressTracker;
@@ -52,6 +53,11 @@ final class RehlaManager
     public function forget(Model $user): void
     {
         $this->tracker()->forget($user);
+    }
+
+    public function consent(): ConsentManager
+    {
+        return $this->app->make(ConsentManager::class);
     }
 
     public function recordVisit(Model $user): void

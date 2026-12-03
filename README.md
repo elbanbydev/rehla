@@ -150,6 +150,8 @@ REHLA_AUTOMATION_ENABLED=true
 REHLA_AUTOMATION_PROVIDER=log      # log (dry run), meta, http, or your own
 REHLA_META_PHONE_NUMBER_ID=...
 REHLA_META_ACCESS_TOKEN=...
+REHLA_META_VERIFY_TOKEN=...        # for the webhook
+REHLA_META_APP_SECRET=...
 ```
 
 Providers (`rehla.automation.providers`):
@@ -160,4 +162,17 @@ Providers (`rehla.automation.providers`):
 
 Sends run on your queue (`rehla.automation.queue`), so run a queue worker. Temporary failures (timeouts, 429, 5xx) retry with the delays in `rehla.automation.retry.backoff_seconds` (seconds: 60 = a minute, 3600 = an hour); permanent ones are marked failed with the provider's reason. Every automatic send is recorded in the same follow-up history as manual ones, labelled "Automatic".
 
-This release adds the sending layer only (`Rehla\Automation\FollowUpSender::queue($user, $message)`). Consent and STOP handling, rules and the panel tab come in the next releases, so do not point it at real users yet.
+Consent comes first. By default Rehla only sends to users who opted in (`rehla.consent.required`). Meta requires opt-in too: https://developers.facebook.com/docs/whatsapp/overview/getting-opt-in/
+
+```php
+Rehla::consent()->optIn($user, 'signup_form', 'ticked the box');
+Rehla::consent()->optOut($user);        // also cancels their queued automatic sends
+```
+
+Where consent comes from (`rehla.consent.source`): `table` (the calls above, latest decision wins and the history is kept), `attribute` (a truthy column or accessor named in `attribute`), or `resolver` (an invokable class implementing `Rehla\Contracts\ConsentResolver`). An opt-out recorded through Rehla blocks sends with any source. Set `required` to `false` only if you collect consent elsewhere. `Rehla::forget($user)` deletes their consent history too.
+
+Webhook (delivery status and STOP replies). It is only registered when the meta provider has both `REHLA_META_VERIFY_TOKEN` and `REHLA_META_APP_SECRET`. Point Meta at `https://your-app/rehla/webhooks/meta` (`rehla.webhooks.path`, `rehla.webhooks.middleware`). Requests without a valid `X-Hub-Signature-256` are rejected. Delivery states only move forward (sent, delivered, read); a failure is recorded with Meta's error. A user who replies with a stop keyword (`rehla.webhooks.stop_keywords`, English and Arabic by default, whole-message match, Arabic hamza forms treated alike) is opted out; `start_keywords` and the optional `stop_reply` / `start_reply` are config too. Matching a number to a user needs `rehla.phone_attribute` to be a real column. Webhook reference: https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages/
+
+In the panel, opted-out users get an "Opted out" mark and the follow-up modal asks for an explicit override before a manual message to them.
+
+Rules, the panel tab and hardening come in the next releases, so do not point automation at real users yet.

@@ -13,6 +13,7 @@ use Rehla\RehlaManager;
  * @method static int reset(\Illuminate\Database\Eloquent\Model $user, ?string $journey = null, ?string $step = null)
  * @method static \Rehla\Data\UserProgress progress(\Illuminate\Database\Eloquent\Model $user, ?string $journey = null)
  * @method static void forget(\Illuminate\Database\Eloquent\Model $user)
+ * @method static \Rehla\Services\ConsentManager consent()
  * @method static void recordVisit(\Illuminate\Database\Eloquent\Model $user)
  *
  * @see RehlaManager

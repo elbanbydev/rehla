@@ -16,6 +16,11 @@ final class AutomationException extends RehlaException
         return new self('This user has no dialable phone number.');
     }
 
+    public static function noConsent(): self
+    {
+        return new self('This user has not opted in to automatic WhatsApp messages (or has opted out).');
+    }
+
     public static function unknownProvider(string $name): self
     {
         return new self("Rehla automation provider [{$name}] is not configured.");
