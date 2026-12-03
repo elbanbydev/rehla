@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.0 - 2026-12-03
+
+### Added
+- `{name}` placeholder in template content, replaced with the user's name when the modal fills the message.
+- "Last visit" column in the panel table (relative time, or "Never").
+- `Rihla::forget($user)`: delete a user's progress and visit records, for account deletion cleanup.
+
 ## v0.2.0 - 2026-12-03
 
 ### Fixed (hardening pass)

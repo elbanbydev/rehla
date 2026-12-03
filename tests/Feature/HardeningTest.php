@@ -9,6 +9,7 @@ use Rihla\Events\StepCompleted;
 use Rihla\Events\StepStarted;
 use Rihla\Exceptions\ConfigurationException;
 use Rihla\Facades\Rihla;
+use Rihla\Models\RihlaActivity;
 use Rihla\Models\RihlaStepProgress;
 
 it('treats an externally created row as the winner on start', function () {
@@ -80,3 +81,15 @@ it('fails loudly when the configured user model does not exist', function () {
     $this->withoutExceptionHandling();
     $this->get('/rihla');
 })->throws(ConfigurationException::class);
+
+it('forgets a user completely', function () {
+    $user = $this->makeUser();
+    Rihla::complete($user, 'account');
+    Rihla::start($user, 'store', 'sell');
+    Rihla::recordVisit($user);
+
+    Rihla::forget($user);
+
+    expect(RihlaStepProgress::query()->count())->toBe(0)
+        ->and(RihlaActivity::query()->count())->toBe(0);
+});

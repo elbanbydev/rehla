@@ -132,3 +132,34 @@ it('pre-selects nothing when no template matches', function () {
     $this->get('/rihla')->assertOk()
         ->assertSee('data-suggested=""', false);
 });
+
+it('shows the last visit column', function () {
+    $this->allowPanel();
+    $user = $this->makeUser(['name' => 'Visitor']);
+    Rihla::recordVisit($user);
+    $this->travel(2)->days();
+
+    $this->get('/rihla')->assertOk()
+        ->assertSee('Last visit')
+        ->assertSee('2 days ago');
+});
+
+it('shows never for users without a recorded visit', function () {
+    $this->allowPanel();
+    $this->makeUser(['name' => 'NoVisit']);
+
+    $this->get('/rihla')->assertOk()->assertSee('Never');
+});
+
+it('carries template content into the modal data for placeholder substitution', function () {
+    $this->allowPanel();
+    $this->makeUser(['phone' => '01070645696']);
+    RihlaTemplate::query()->create([
+        'title' => 'welcome', 'content' => 'أهلاً {name}', 'type' => 'encourage_start',
+    ]);
+
+    $this->get('/rihla')->assertOk()
+        ->assertSee('split(\'{name}\')', false)
+        ->assertSee('JSON.parse(\'[{', false)
+        ->assertSee('{name}', false);
+});

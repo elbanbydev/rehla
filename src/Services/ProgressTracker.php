@@ -132,6 +132,16 @@ final class ProgressTracker
     }
 
     /**
+     * Remove every trace of a user: all journeys' progress and the visit
+     * record. Call it when the app deletes the user.
+     */
+    public function forget(Model $user): void
+    {
+        RihlaStepProgress::query()->whereMorphedTo('trackable', $user)->delete();
+        RihlaActivity::query()->whereMorphedTo('trackable', $user)->delete();
+    }
+
+    /**
      * Record that the user was seen right now. Throttled: at most one write
      * per user per throttle window, so busy sessions stay cheap.
      */

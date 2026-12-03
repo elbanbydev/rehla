@@ -32,6 +32,7 @@
             <th>{{ __('rihla::rihla.columns.completed') }}</th>
             <th>{{ __('rihla::rihla.columns.started') }}</th>
             <th>{{ __('rihla::rihla.columns.not_started') }}</th>
+            <th>{{ __('rihla::rihla.last_visit') }}</th>
             <th></th>
         </tr>
         </thead>
@@ -59,6 +60,7 @@
                         <span class="badge badge-todo">{{ $steps[$step] ?? $step }}</span>
                     @endforeach
                 </td>
+                <td>{{ $lastSeen[$user->getKey()] ?? null ? $lastSeen[$user->getKey()]->diffForHumans() : __('rihla::rihla.never_seen') }}</td>
                 <td>
                     @if($phones[$user->getKey()] !== null)
                         <button type="button" class="btn btn-wa" data-rihla-wa
@@ -76,7 +78,7 @@
             </tr>
         @empty
             <tr>
-                <td colspan="{{ count($userColumns) + 5 }}">{{ __('rihla::rihla.empty_users') }}</td>
+                <td colspan="{{ count($userColumns) + 6 }}">{{ __('rihla::rihla.empty_users') }}</td>
             </tr>
         @endforelse
         </tbody>
@@ -120,6 +122,7 @@
             var selectEl = document.getElementById('rihla-modal-template');
             var messageEl = document.getElementById('rihla-modal-message');
             var number = '';
+            var currentName = '';
 
             function fillSelect(selectedId) {
                 selectEl.textContent = '';
@@ -145,13 +148,14 @@
                         found = template;
                     }
                 });
-                messageEl.value = found ? found.content : '';
+                messageEl.value = found ? found.content.split('{name}').join(currentName) : '';
             }
 
             document.querySelectorAll('[data-rihla-wa]').forEach(function (button) {
                 button.addEventListener('click', function () {
                     number = button.getAttribute('data-number') || '';
-                    nameEl.textContent = button.getAttribute('data-name') || '';
+                    currentName = button.getAttribute('data-name') || '';
+                    nameEl.textContent = currentName;
                     numberEl.textContent = number;
                     fillSelect(button.getAttribute('data-suggested') || '');
                     syncMessage();

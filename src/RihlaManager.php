@@ -45,6 +45,15 @@ final class RihlaManager
         return $this->query()->summarize($user, $this->journey($journey));
     }
 
+    /**
+     * Remove every journey row and the visit record for a user (e.g. when
+     * the app deletes the account).
+     */
+    public function forget(Model $user): void
+    {
+        $this->tracker()->forget($user);
+    }
+
     public function recordVisit(Model $user): void
     {
         $throttle = (int) $this->app->make(Config::class)->get('rihla.activity.throttle_seconds', 300);

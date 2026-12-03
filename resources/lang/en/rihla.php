@@ -16,6 +16,8 @@ return [
         'not_started' => 'Not started',
     ],
     'name_column' => 'Name',
+    'last_visit' => 'Last visit',
+    'never_seen' => 'Never',
     'whatsapp_button' => 'WhatsApp',
     'no_phone' => 'No number saved',
     'empty_users' => 'No users match this filter.',

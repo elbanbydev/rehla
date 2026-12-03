@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Rihla\Exceptions\ConfigurationException;
+use Rihla\Models\RihlaActivity;
 use Rihla\Models\RihlaTemplate;
 use Rihla\Services\JourneyRegistry;
 use Rihla\Services\ProgressQuery;
@@ -87,6 +88,13 @@ final class DashboardController
         /** @var array<string, string> $userColumns */
         $userColumns = (array) config('rihla.user_columns', []);
 
+        $ids = array_map(static fn (Model $user): mixed => $user->getKey(), $users->items());
+
+        $lastSeen = RihlaActivity::query()
+            ->where('trackable_type', $userInstance->getMorphClass())
+            ->whereIn('trackable_id', $ids)
+            ->pluck('last_seen_at', 'trackable_id');
+
         $suggestions = [];
         $phones = [];
 
@@ -108,6 +116,7 @@ final class DashboardController
             'templates' => $templates,
             'suggestions' => $suggestions,
             'phones' => $phones,
+            'lastSeen' => $lastSeen,
             'nameAttribute' => $nameAttribute,
             'userColumns' => $userColumns,
         ]);

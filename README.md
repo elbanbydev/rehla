@@ -100,7 +100,15 @@ Templates are managed at `/rihla/templates`: title + content, plus an optional b
 
 The modal pre-selects by that rule (most recently updated matching template wins) and the admin can always pick another template or edit the text before opening WhatsApp. Templates with no step binding are never auto-selected.
 
-Set `rihla.phone_attribute` (default `phone`) and `rihla.name_attribute` (default `name`) to match your user model.
+Set `rihla.phone_attribute` (default `phone`) and `rihla.name_attribute` (default `name`) to match your user model. The placeholder `{name}` inside a template's content is replaced with the user's name when the modal fills the message.
+
+## Housekeeping
+
+When your app deletes a user, drop their journey data too:
+
+```php
+Rihla::forget($user);   // removes progress rows and the visit record
+```
 
 ## Testing
 

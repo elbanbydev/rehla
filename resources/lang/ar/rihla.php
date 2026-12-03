@@ -16,6 +16,8 @@ return [
         'not_started' => 'لم يبدأها',
     ],
     'name_column' => 'الاسم',
+    'last_visit' => 'آخر زيارة',
+    'never_seen' => 'لم يزر بعد',
     'whatsapp_button' => 'واتساب',
     'no_phone' => 'لا يوجد رقم محفوظ',
     'empty_users' => 'لا يوجد مستخدمون مطابقون لهذه التصفية.',
