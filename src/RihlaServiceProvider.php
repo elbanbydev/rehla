@@ -10,6 +10,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Rihla\Console\ReportCommand;
 use Rihla\Http\Middleware\AuthorizePanel;
 use Rihla\Http\Middleware\RecordActivity;
 use Rihla\Services\JourneyRegistry;
@@ -45,6 +46,8 @@ final class RihlaServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
+            $this->commands([ReportCommand::class]);
+
             $this->publishes([
                 __DIR__.'/../config/rihla.php' => $this->app->configPath('rihla.php'),
             ], 'rihla-config');

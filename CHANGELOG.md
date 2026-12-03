@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3.1 - 2026-12-03
+
+### Added
+- `rihla:report` artisan command: per-journey table of how many users completed, started, or never started each step.
+
 ## v0.3.0 - 2026-12-03
 
 ### Added

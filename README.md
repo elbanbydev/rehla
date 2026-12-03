@@ -110,6 +110,15 @@ When your app deletes a user, drop their journey data too:
 Rihla::forget($user);   // removes progress rows and the visit record
 ```
 
+## Artisan report
+
+```bash
+php artisan rihla:report            # every journey
+php artisan rihla:report onboarding # one journey
+```
+
+Prints, per step: how many users completed it, started it without finishing, and never started it.
+
 ## Testing
 
 ```bash

@@ -110,6 +110,15 @@ Gate::define('viewRihla', fn (User $user) => $user->isAdmin());
 Rihla::forget($user);   // بيمسح سجلات التقدم وآخر زيارة
 ```
 
+## تقرير Artisan
+
+```bash
+php artisan rihla:report            # كل الرحلات
+php artisan rihla:report onboarding # رحلة واحدة
+```
+
+بيطبع لكل خطوة: كام مستخدم خلّصها، وكام بدأها وماكملهاش، وكام مابدأهاش أصلاً.
+
 ## الاختبارات
 
 ```bash

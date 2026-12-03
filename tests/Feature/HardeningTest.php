@@ -93,3 +93,20 @@ it('forgets a user completely', function () {
     expect(RihlaStepProgress::query()->count())->toBe(0)
         ->and(RihlaActivity::query()->count())->toBe(0);
 });
+
+it('reports per-step funnel counts', function () {
+    $ahmed = $this->makeUser();
+    $mona = $this->makeUser();
+
+    Rihla::complete($ahmed, 'account');
+    Rihla::complete($mona, 'account');
+    Rihla::complete($ahmed, 'profile');
+    Rihla::start($mona, 'profile');
+
+    $this->artisan('rihla:report')
+        ->expectsOutputToContain('Main journey (default) — 2 users')
+        ->expectsOutputToContain('first-order')
+        ->assertExitCode(0);
+
+    $this->artisan('rihla:report', ['journey' => 'nope'])->assertExitCode(1);
+});
