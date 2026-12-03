@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.2.0 - 2026-12-03
+
+### Fixed (hardening pass)
+- Concurrency: `start`/`complete` no longer 500 on the unique index when two requests race the same user+step; the row created by the winner is returned and its event is not fired twice.
+- The complete transition is now won with one atomic `UPDATE ... WHERE status = 'started'`, so two concurrent completes cannot both fire `StepCompleted`.
+- `touch()` (visit tracking) swallows the duplicate-key race instead of erroring a normal page view.
+- Dashboard join/order by the user model's actual key name instead of a hardcoded `id`.
+- Clear `ConfigurationException` when `rihla.user_model` points at a missing class.
+- wa.me numbers shorter than 8 digits are rejected as undialable instead of producing a broken link.
+
 ## v0.1.0 - 2026-12-03
 
 First public build.

@@ -37,6 +37,10 @@ final class WhatsAppLink
             }
         }
 
+        if (strlen($digits) < 8) {
+            return null;
+        }
+
         return $digits;
     }
 

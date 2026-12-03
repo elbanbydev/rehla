@@ -29,3 +29,8 @@ it('builds a wa.me link with an encoded message', function () {
 it('returns null link for a missing number', function () {
     expect(WhatsAppLink::to(null, 'hi', '20'))->toBeNull();
 });
+
+it('rejects numbers too short to be dialable', function () {
+    expect(WhatsAppLink::normalizeNumber('0107', '20'))->toBeNull()
+        ->and(WhatsAppLink::normalizeNumber('0', '20'))->toBeNull();
+});

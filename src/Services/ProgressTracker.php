@@ -6,6 +6,7 @@ namespace Rihla\Services;
 
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
 use Rihla\Enums\StepStatus;
 use Rihla\Events\StepCompleted;
 use Rihla\Events\StepStarted;
@@ -13,8 +14,11 @@ use Rihla\Models\RihlaActivity;
 use Rihla\Models\RihlaStepProgress;
 
 /**
- * Writes journey state. All transitions are idempotent: starting a started
- * step or completing a completed step changes nothing and fires no event.
+ * Writes journey state. All transitions are idempotent and safe under
+ * concurrency: the unique index on (trackable, journey, step) is treated
+ * as the source of truth, the complete-transition is won with one atomic
+ * UPDATE, and events fire only for the request that actually made the
+ * transition.
  */
 final class ProgressTracker
 {
@@ -27,16 +31,31 @@ final class ProgressTracker
     {
         $this->journeys->stepLabel($journey, $step);
 
-        $progress = $this->findOrNew($user, $journey, $step);
+        $existing = $this->findExisting($user, $journey, $step);
 
-        if ($progress->exists) {
-            return $progress;
+        if ($existing !== null) {
+            return $existing;
         }
 
-        $progress->fill([
-            'status' => StepStatus::Started,
-            'started_at' => now(),
-        ])->save();
+        try {
+            $progress = RihlaStepProgress::query()->create([
+                ...$this->identity($user),
+                'journey' => $journey,
+                'step' => $step,
+                'status' => StepStatus::Started,
+                'started_at' => now(),
+            ]);
+        } catch (QueryException $exception) {
+            // A concurrent request created the row first. Its event already
+            // fired; return the winner's row instead of erroring.
+            $progress = $this->findExisting($user, $journey, $step);
+
+            if ($progress === null) {
+                throw $exception;
+            }
+
+            return $progress;
+        }
 
         $this->events->dispatch(new StepStarted($user, $journey, $step));
 
@@ -47,18 +66,45 @@ final class ProgressTracker
     {
         $this->journeys->stepLabel($journey, $step);
 
-        $progress = $this->findOrNew($user, $journey, $step);
+        if ($this->winCompletion($user, $journey, $step)) {
+            $this->events->dispatch(new StepCompleted($user, $journey, $step));
 
-        if ($progress->exists && $progress->status === StepStatus::Completed) {
-            return $progress;
+            return $this->existing($user, $journey, $step);
         }
 
-        $now = now();
-        $progress->fill([
-            'status' => StepStatus::Completed,
-            'started_at' => $progress->started_at ?? $now,
-            'completed_at' => $now,
-        ])->save();
+        $existing = $this->findExisting($user, $journey, $step);
+
+        if ($existing !== null) {
+            // Already completed, by this or a concurrent request.
+            return $existing;
+        }
+
+        // The step was never started: jump straight to completed.
+        try {
+            $progress = RihlaStepProgress::query()->create([
+                ...$this->identity($user),
+                'journey' => $journey,
+                'step' => $step,
+                'status' => StepStatus::Completed,
+                'started_at' => now(),
+                'completed_at' => now(),
+            ]);
+        } catch (QueryException $exception) {
+            // A concurrent request created the row (possibly as "started").
+            // Complete it atomically; the event belongs to whoever wins.
+            // @phpstan-ignore if.alwaysFalse (the row can appear between the two calls)
+            if ($this->winCompletion($user, $journey, $step)) {
+                $this->events->dispatch(new StepCompleted($user, $journey, $step));
+            }
+
+            $progress = $this->findExisting($user, $journey, $step);
+
+            if ($progress === null) {
+                throw $exception;
+            }
+
+            return $progress;
+        }
 
         $this->events->dispatch(new StepCompleted($user, $journey, $step));
 
@@ -98,11 +144,14 @@ final class ProgressTracker
             ->first();
 
         if ($activity === null) {
-            RihlaActivity::query()->create([
-                'trackable_type' => $user->getMorphClass(),
-                'trackable_id' => $user->getKey(),
-                'last_seen_at' => $now,
-            ]);
+            try {
+                RihlaActivity::query()->create([
+                    ...$this->identity($user),
+                    'last_seen_at' => $now,
+                ]);
+            } catch (QueryException) {
+                // A concurrent request recorded the visit; nothing to do.
+            }
 
             return;
         }
@@ -114,16 +163,49 @@ final class ProgressTracker
         $activity->forceFill(['last_seen_at' => $now])->save();
     }
 
-    private function findOrNew(Model $user, string $journey, string $step): RihlaStepProgress
+    /**
+     * Flip a started row to completed in one atomic statement.
+     *
+     * @return bool whether this call made the transition
+     */
+    private function winCompletion(Model $user, string $journey, string $step): bool
     {
-        /** @var RihlaStepProgress $progress */
-        $progress = RihlaStepProgress::query()->firstOrNew([
+        $now = now();
+
+        return RihlaStepProgress::query()
+            ->where($this->identity($user))
+            ->where('journey', $journey)
+            ->where('step', $step)
+            ->where('status', StepStatus::Started->value)
+            ->update([
+                'status' => StepStatus::Completed->value,
+                'completed_at' => $now,
+                'updated_at' => $now,
+            ]) === 1;
+    }
+
+    /** @return array{trackable_type: string, trackable_id: int|string} */
+    private function identity(Model $user): array
+    {
+        return [
             'trackable_type' => $user->getMorphClass(),
             'trackable_id' => $user->getKey(),
-            'journey' => $journey,
-            'step' => $step,
-        ]);
+        ];
+    }
 
-        return $progress;
+    private function existing(Model $user, string $journey, string $step): RihlaStepProgress
+    {
+        /** @var RihlaStepProgress */
+        return $this->findExisting($user, $journey, $step) ?? throw new \LogicException('Progress row must exist after a won transition.');
+    }
+
+    private function findExisting(Model $user, string $journey, string $step): ?RihlaStepProgress
+    {
+        /** @var RihlaStepProgress|null */
+        return RihlaStepProgress::query()
+            ->where($this->identity($user))
+            ->where('journey', $journey)
+            ->where('step', $step)
+            ->first();
     }
 }

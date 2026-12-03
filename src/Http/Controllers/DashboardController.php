@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Rihla\Exceptions\ConfigurationException;
 use Rihla\Models\RihlaTemplate;
 use Rihla\Services\JourneyRegistry;
 use Rihla\Services\ProgressQuery;
@@ -37,17 +38,24 @@ final class DashboardController
 
         /** @var class-string<Model> $userModel */
         $userModel = (string) config('rihla.user_model', 'App\\Models\\User');
-        $table = (new $userModel)->getTable();
+
+        if (! class_exists($userModel) || ! is_subclass_of($userModel, Model::class)) {
+            throw ConfigurationException::userModelMissing($userModel);
+        }
+
+        $userInstance = new $userModel;
+        $table = $userInstance->getTable();
+        $keyName = $userInstance->getKeyName();
 
         /** @var Builder<Model> $query */
         $query = $userModel::query()->select($table.'.*');
 
         if ($days > 0) {
             $cutoff = now()->subDays($days);
-            $morphClass = (new $userModel)->getMorphClass();
+            $morphClass = $userInstance->getMorphClass();
 
-            $query->leftJoin('rihla_activity', static function ($join) use ($morphClass, $table): void {
-                $join->on('rihla_activity.trackable_id', '=', $table.'.id')
+            $query->leftJoin('rihla_activity', static function ($join) use ($morphClass, $table, $keyName): void {
+                $join->on('rihla_activity.trackable_id', '=', $table.'.'.$keyName)
                     ->where('rihla_activity.trackable_type', '=', $morphClass);
             });
 
@@ -60,7 +68,7 @@ final class DashboardController
             });
         }
 
-        $users = $query->orderBy($table.'.id')->paginate(25)->withQueryString();
+        $users = $query->orderBy($table.'.'.$keyName)->paginate(25)->withQueryString();
 
         $summaries = $progress->summarizeMany($users->items(), $journey);
 
