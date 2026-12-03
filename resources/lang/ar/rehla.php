@@ -19,7 +19,18 @@ return [
     'last_visit' => 'آخر زيارة',
     'last_followup' => 'آخر متابعة',
     'never_followup' => 'لسه',
+    'confirm' => [
+        'question' => 'بعتّها فعلاً على واتساب؟',
+        'actual_text' => 'النص اللي بعتّه فعلاً',
+        'not_sent' => 'ماتبعتتش',
+        'sent' => 'أيوه بعتّها',
+    ],
     'history' => [
+        'status' => [
+            'sent' => 'اتبعتت',
+            'opened' => 'غير مؤكدة',
+            'not_sent' => 'ماتبعتتش',
+        ],
         'title' => 'سجل المتابعة',
         'by' => 'بواسطة',
         'about' => 'الموضوع',

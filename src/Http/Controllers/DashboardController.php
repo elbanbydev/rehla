@@ -100,7 +100,8 @@ final class DashboardController
         $lastFollowUps = RehlaFollowUp::query()
             ->where('trackable_type', $userInstance->getMorphClass())
             ->whereIn('trackable_id', $ids)
-            ->selectRaw('trackable_id, MAX(created_at) as last_at')
+            ->where('status', RehlaFollowUp::STATUS_SENT)
+            ->selectRaw('trackable_id, MAX(sent_at) as last_at')
             ->groupBy('trackable_id')
             ->get()
             ->mapWithKeys(static fn (RehlaFollowUp $row): array => [

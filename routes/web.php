@@ -9,6 +9,7 @@ use Rehla\Http\Controllers\TemplateController;
 
 Route::get('/', DashboardController::class)->name('dashboard');
 Route::post('/follow-ups', [FollowUpController::class, 'store'])->name('follow-ups.store');
+Route::post('/follow-ups/{id}/confirm', [FollowUpController::class, 'confirm'])->whereNumber('id')->name('follow-ups.confirm');
 Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('follow-ups.index');
 Route::get('/templates', [TemplateController::class, 'index'])->name('templates.index');
 Route::get('/templates/create', [TemplateController::class, 'create'])->name('templates.create');

@@ -19,7 +19,18 @@ return [
     'last_visit' => 'Last visit',
     'last_followup' => 'Last follow-up',
     'never_followup' => 'Never',
+    'confirm' => [
+        'question' => 'Did you actually send it in WhatsApp?',
+        'actual_text' => 'The text you actually sent',
+        'not_sent' => 'Not sent',
+        'sent' => 'Yes, I sent it',
+    ],
     'history' => [
+        'status' => [
+            'sent' => 'Sent',
+            'opened' => 'Unconfirmed',
+            'not_sent' => 'Not sent',
+        ],
         'title' => 'Follow-up history',
         'by' => 'By',
         'about' => 'About',

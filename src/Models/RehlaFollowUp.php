@@ -23,6 +23,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $step
  * @property string $message
  * @property string $channel
+ * @property string $status
+ * @property Carbon|null $sent_at
  * @property Carbon $created_at
  */
 final class RehlaFollowUp extends Model
@@ -42,7 +44,21 @@ final class RehlaFollowUp extends Model
         'step',
         'message',
         'channel',
+        'status',
+        'sent_at',
     ];
+
+    public const STATUS_OPENED = 'opened';
+
+    public const STATUS_SENT = 'sent';
+
+    public const STATUS_NOT_SENT = 'not_sent';
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['sent_at' => 'datetime'];
+    }
 
     /** @return MorphTo<Model, $this> */
     public function trackable(): MorphTo

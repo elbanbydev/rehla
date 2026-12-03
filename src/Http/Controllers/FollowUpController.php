@@ -76,9 +76,53 @@ final class FollowUpController
             'step' => $step,
             'message' => $data['message'],
             'channel' => 'whatsapp',
+            'status' => RehlaFollowUp::STATUS_OPENED,
         ]);
 
         return response()->json(['ok' => true, 'id' => $followUp->getKey()]);
+    }
+
+    /**
+     * The admin says what happened after WhatsApp opened: sent (optionally
+     * with the text actually sent) or not sent. Only the admin who opened the
+     * draft can settle it, and only once.
+     */
+    public function confirm(Request $request, int $id): JsonResponse
+    {
+        /** @var array{outcome: string, message?: string|null} $data */
+        $data = $request->validate([
+            'outcome' => ['required', 'in:sent,not_sent'],
+            'message' => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        $followUp = RehlaFollowUp::query()->find($id);
+
+        abort_if($followUp === null, 404);
+
+        $sender = $request->user();
+
+        abort_unless(
+            $sender instanceof Model
+                && $followUp->sender_id !== null
+                && $followUp->sender_type === $sender->getMorphClass()
+                && (string) $followUp->sender_id === (string) $sender->getKey(),
+            403,
+        );
+
+        abort_unless($followUp->status === RehlaFollowUp::STATUS_OPENED, 409);
+
+        if ($data['outcome'] === 'sent') {
+            $message = isset($data['message']) && trim($data['message']) !== '' ? $data['message'] : $followUp->message;
+            $followUp->forceFill([
+                'status' => RehlaFollowUp::STATUS_SENT,
+                'sent_at' => now(),
+                'message' => $message,
+            ])->save();
+        } else {
+            $followUp->forceFill(['status' => RehlaFollowUp::STATUS_NOT_SENT])->save();
+        }
+
+        return response()->json(['ok' => true, 'status' => $followUp->status]);
     }
 
     /**
@@ -111,6 +155,7 @@ final class FollowUpController
                 'step' => $followUp->step,
                 'sender_name' => $followUp->sender_name,
                 'channel' => $followUp->channel,
+                'status' => $followUp->status,
                 'at' => $followUp->created_at->toIso8601String(),
                 'ago' => $followUp->created_at->diffForHumans(),
             ])->values()->all(),
