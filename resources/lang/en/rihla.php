@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'panel_title' => 'User journeys',
+    'nav_dashboard' => 'Journey table',
+    'nav_templates' => 'Message templates',
+    'filter_label' => 'No visit for at least',
+    'days_unit' => 'day(s)',
+    'filter_apply' => 'Filter',
+    'filter_hint' => '0 shows everyone, even users who registered seconds ago.',
+    'columns' => [
+        'completed' => 'Completed',
+        'started' => 'Started, not finished',
+        'not_started' => 'Not started',
+    ],
+    'name_column' => 'Name',
+    'whatsapp_button' => 'WhatsApp',
+    'no_phone' => 'No number saved',
+    'empty_users' => 'No users match this filter.',
+    'modal' => [
+        'title' => 'Send a WhatsApp message',
+        'name' => 'User',
+        'number' => 'Number',
+        'template' => 'Template',
+        'message' => 'Message',
+        'choose' => 'Choose a template…',
+        'send' => 'Open WhatsApp',
+        'cancel' => 'Cancel',
+    ],
+    'templates' => [
+        'title' => 'Message templates',
+        'new' => 'New template',
+        'create' => 'Create template',
+        'edit' => 'Edit template',
+        'title_field' => 'Title',
+        'content' => 'Message content',
+        'journey' => 'Journey',
+        'step' => 'Step',
+        'type' => 'Message type',
+        'optional' => 'Optional',
+        'general' => 'General (not tied to a step)',
+        'save' => 'Save',
+        'delete' => 'Delete',
+        'confirm_delete' => 'Delete this template?',
+        'empty' => 'No templates yet. Create the first one.',
+        'actions' => 'Actions',
+        'binding_hint' => 'Tie a template to a step so the panel can pre-select it for users stuck on that step.',
+    ],
+    'types' => [
+        'encourage_continue' => 'Encourage to continue the step',
+        'encourage_start' => 'Encourage to start the step',
+    ],
+    'validation' => [
+        'unknown_journey' => 'This journey is not defined in the rihla.journeys config.',
+        'unknown_step' => 'This step is not defined in the chosen journey.',
+        'step_needs_journey' => 'Choose a journey when the template is tied to a step.',
+    ],
+];

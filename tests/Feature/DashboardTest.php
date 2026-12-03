@@ -1,0 +1,134 @@
+<?php
+
+declare(strict_types=1);
+
+use Rihla\Enums\TemplateType;
+use Rihla\Facades\Rihla;
+use Rihla\Models\RihlaActivity;
+use Rihla\Models\RihlaTemplate;
+
+it('stays closed when no gate ability is defined', function () {
+    config()->set('rihla.panel.gate', 'undefined-ability');
+
+    $this->get('/rihla')->assertForbidden();
+});
+
+it('opens when the gate ability allows it', function () {
+    $this->allowPanel();
+    $user = $this->makeUser(['name' => 'Ahmed', 'phone' => '01070645696']);
+    Rihla::complete($user, 'account');
+    Rihla::start($user, 'profile');
+
+    $response = $this->get('/rihla')->assertOk();
+
+    $response->assertSee('Ahmed')
+        ->assertSee('Create the account')
+        ->assertSee('Complete the profile')
+        ->assertSee('Place the first order')
+        ->assertSee('data-number="201070645696"', false);
+});
+
+it('disables the WhatsApp button when the user has no number', function () {
+    $this->allowPanel();
+    $this->makeUser(['phone' => null]);
+
+    $this->get('/rihla')->assertOk()->assertSee('disabled', false);
+});
+
+it('shows everyone at zero absent days, even a brand-new user', function () {
+    $this->allowPanel();
+    $fresh = $this->makeUser(['name' => 'Fresh']);
+    $seen = $this->makeUser(['name' => 'Seen']);
+    Rihla::recordVisit($seen);
+
+    $this->get('/rihla?absent_days=0')->assertOk()
+        ->assertSee('Fresh')->assertSee('Seen');
+});
+
+it('filters by absent days using last visit, falling back to registration date', function () {
+    $this->allowPanel();
+
+    $old = $this->makeUser(['name' => 'OldTimer', 'created_at' => now()->subDays(30)]);
+    $seenRecently = $this->makeUser(['name' => 'RecentUser', 'created_at' => now()->subDays(30)]);
+    $neverSeenNew = $this->makeUser(['name' => 'NewKid', 'created_at' => now()->subDay()]);
+    $neverSeenOld = $this->makeUser(['name' => 'GhostUser', 'created_at' => now()->subDays(10)]);
+
+    RihlaActivity::query()->create([
+        'trackable_type' => $seenRecently->getMorphClass(),
+        'trackable_id' => $seenRecently->id,
+        'last_seen_at' => now()->subDays(2),
+    ]);
+    RihlaActivity::query()->create([
+        'trackable_type' => $old->getMorphClass(),
+        'trackable_id' => $old->id,
+        'last_seen_at' => now()->subDays(20),
+    ]);
+
+    $response = $this->get('/rihla?absent_days=7')->assertOk();
+
+    $response->assertSee('OldTimer')      // last visit 20 days ago
+        ->assertSee('GhostUser')          // never visited, registered 10 days ago
+        ->assertDontSee('RecentUser')     // visited 2 days ago
+        ->assertDontSee('NewKid');        // never visited but registered yesterday
+});
+
+it('404s on an unknown journey parameter', function () {
+    $this->allowPanel();
+
+    $this->get('/rihla?journey=nope')->assertNotFound();
+});
+
+it('switches journeys', function () {
+    $this->allowPanel();
+    $user = $this->makeUser();
+    Rihla::start($user, 'store', 'sell');
+
+    $this->get('/rihla?journey=sell')->assertOk()
+        ->assertSee('Open a store')
+        ->assertSee('Add the first product');
+});
+
+it('pre-selects the continue template of the in-progress step', function () {
+    $this->allowPanel();
+    $user = $this->makeUser(['phone' => '01070645696']);
+    Rihla::complete($user, 'account');
+    Rihla::start($user, 'profile');
+
+    $template = RihlaTemplate::query()->create([
+        'title' => 'كمّل بروفايلك',
+        'content' => 'خلّص خطوة البروفايل',
+        'journey' => 'default',
+        'step' => 'profile',
+        'type' => TemplateType::EncourageContinue,
+    ]);
+
+    $this->get('/rihla')->assertOk()
+        ->assertSee('data-suggested="'.$template->id.'"', false);
+});
+
+it('pre-selects the start template of the next not-started step when nothing is in progress', function () {
+    $this->allowPanel();
+    $user = $this->makeUser(['phone' => '01070645696']);
+    Rihla::complete($user, 'account');
+    Rihla::complete($user, 'profile');
+
+    $template = RihlaTemplate::query()->create([
+        'title' => 'ابدأ أول طلب',
+        'content' => 'جرّب أول طلب دلوقتي',
+        'journey' => 'default',
+        'step' => 'first-order',
+        'type' => TemplateType::EncourageStart,
+    ]);
+
+    $this->get('/rihla')->assertOk()
+        ->assertSee('data-suggested="'.$template->id.'"', false);
+});
+
+it('pre-selects nothing when no template matches', function () {
+    $this->allowPanel();
+    $user = $this->makeUser(['phone' => '01070645696']);
+    Rihla::start($user, 'account');
+
+    $this->get('/rihla')->assertOk()
+        ->assertSee('data-suggested=""', false);
+});

@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Rihla\Http\Controllers;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+use Rihla\Models\RihlaTemplate;
+use Rihla\Services\JourneyRegistry;
+use Rihla\Services\ProgressQuery;
+use Rihla\Services\TemplateSuggester;
+use Rihla\Services\WhatsAppLink;
+
+final class DashboardController
+{
+    public function __invoke(
+        Request $request,
+        JourneyRegistry $journeys,
+        ProgressQuery $progress,
+        TemplateSuggester $suggester,
+    ): View {
+        $validated = $request->validate([
+            'journey' => ['nullable', 'string', 'max:100'],
+            'absent_days' => ['nullable', 'integer', 'min:0', 'max:3650'],
+        ]);
+
+        $journey = $validated['journey'] ?? $journeys->defaultKey();
+
+        if (! is_string($journey) || ! $journeys->exists($journey)) {
+            abort(404);
+        }
+
+        $days = isset($validated['absent_days']) ? (int) $validated['absent_days'] : 0;
+
+        /** @var class-string<Model> $userModel */
+        $userModel = (string) config('rihla.user_model', 'App\\Models\\User');
+        $table = (new $userModel)->getTable();
+
+        /** @var Builder<Model> $query */
+        $query = $userModel::query()->select($table.'.*');
+
+        if ($days > 0) {
+            $cutoff = now()->subDays($days);
+            $morphClass = (new $userModel)->getMorphClass();
+
+            $query->leftJoin('rihla_activity', static function ($join) use ($morphClass, $table): void {
+                $join->on('rihla_activity.trackable_id', '=', $table.'.id')
+                    ->where('rihla_activity.trackable_type', '=', $morphClass);
+            });
+
+            $query->where(static function ($outer) use ($cutoff, $table): void {
+                $outer->where('rihla_activity.last_seen_at', '<=', $cutoff)
+                    ->orWhere(static function ($inner) use ($cutoff, $table): void {
+                        $inner->whereNull('rihla_activity.last_seen_at')
+                            ->where($table.'.created_at', '<=', $cutoff);
+                    });
+            });
+        }
+
+        $users = $query->orderBy($table.'.id')->paginate(25)->withQueryString();
+
+        $summaries = $progress->summarizeMany($users->items(), $journey);
+
+        $templates = RihlaTemplate::query()
+            ->where(static function ($q) use ($journey): void {
+                $q->whereNull('journey')->orWhere('journey', $journey);
+            })
+            ->orderBy('title')
+            ->get();
+
+        $nameAttribute = (string) config('rihla.name_attribute', 'name');
+        $phoneAttribute = (string) config('rihla.phone_attribute', 'phone');
+        $countryCode = config('rihla.whatsapp.default_country_code');
+        $countryCode = is_string($countryCode) ? $countryCode : null;
+
+        /** @var array<string, string> $userColumns */
+        $userColumns = (array) config('rihla.user_columns', []);
+
+        $suggestions = [];
+        $phones = [];
+
+        foreach ($users->items() as $userItem) {
+            $key = $userItem->getKey();
+            $suggestions[$key] = $suggester->suggest($summaries[$key], $journey, $templates)?->getKey();
+
+            $phone = $userItem->getAttribute($phoneAttribute);
+            $phones[$key] = WhatsAppLink::normalizeNumber(is_string($phone) || is_int($phone) ? (string) $phone : null, $countryCode);
+        }
+
+        return view('rihla::dashboard', [
+            'journeys' => $journeys,
+            'journey' => $journey,
+            'steps' => $journeys->steps($journey),
+            'days' => $days,
+            'users' => $users,
+            'summaries' => $summaries,
+            'templates' => $templates,
+            'suggestions' => $suggestions,
+            'phones' => $phones,
+            'nameAttribute' => $nameAttribute,
+            'userColumns' => $userColumns,
+        ]);
+    }
+}

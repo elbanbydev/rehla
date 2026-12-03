@@ -1,0 +1,70 @@
+{
+    "name": "elbanbydev/rihla",
+    "description": "Rihla (رحلة) - track where every user is in your site's journey: which steps they finished, which they started but never finished, and which they never touched, with a WhatsApp re-engagement panel. Experimental.",
+    "keywords": [
+        "laravel",
+        "user-journey",
+        "journey-tracking",
+        "onboarding",
+        "user-progress",
+        "whatsapp",
+        "egypt",
+        "rihla"
+    ],
+    "license": "MIT",
+    "require": {
+        "illuminate/contracts": "^11.0 || ^12.0",
+        "illuminate/database": "^11.0 || ^12.0",
+        "illuminate/http": "^11.0 || ^12.0",
+        "illuminate/routing": "^11.0 || ^12.0",
+        "illuminate/support": "^11.0 || ^12.0",
+        "illuminate/validation": "^11.0 || ^12.0",
+        "illuminate/view": "^11.0 || ^12.0",
+        "php": "^8.2"
+    },
+    "require-dev": {
+        "larastan/larastan": "^2.9 || ^3.0",
+        "laravel/pint": "^1.13",
+        "orchestra/testbench": "^9.0 || ^10.0",
+        "pestphp/pest": "^2.34 || ^3.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Rihla\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Rihla\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Rihla\\RihlaServiceProvider"
+            ],
+            "aliases": {
+                "Rihla": "Rihla\\Facades\\Rihla"
+            }
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "php-http/discovery": false
+        }
+    },
+    "scripts": {
+        "test": "pest",
+        "analyse": "phpstan analyse --memory-limit=512M",
+        "format": "pint",
+        "check": [
+            "@format --test",
+            "@analyse",
+            "@test"
+        ]
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
