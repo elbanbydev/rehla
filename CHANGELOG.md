@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed
+- Follow-ups now distinguish "WhatsApp opened" from "admin confirmed sent". Opening WhatsApp records an `opened` (unconfirmed) follow-up. After opening, the modal asks "Did you actually send it?" and lets the admin correct the text. Only `sent` records feed the Last follow-up column and the recent-follow-up warning. Abandoned drafts are kept in the history as "Not sent".
+- Only the admin who opened a draft can confirm it, and only once.
+- Existing rows are labelled "Unconfirmed" (the new `status` column defaults to `opened`); nothing is backfilled as sent. Run `php artisan migrate`.
+
 ### Changed (breaking rename)
 - The package is now **Rehla**, matching its repository. It was named "Rihla" during pre-release development. Composer name `elbanbydev/rehla`, namespace `Rehla\`, config `config/rehla.php`, language namespace `rehla::`, facade `Rehla`, tables `rehla_*`, models `Rehla*`, env vars `REHLA_*`, routes `rehla.*`. Nothing was ever tagged or published under the old name, so there is no upgrade path to support.
 

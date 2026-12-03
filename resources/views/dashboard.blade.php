@@ -101,6 +101,18 @@
     <div class="modal-overlay" id="rehla-modal">
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rehla-modal-title">
             <h2 id="rehla-modal-title">{{ __('rehla::rehla.modal.title') }}</h2>
+            <div id="rehla-confirm" hidden>
+                <p>{{ __('rehla::rehla.confirm.question') }}</p>
+                <div class="field">
+                    <label for="rehla-confirm-message">{{ __('rehla::rehla.confirm.actual_text') }}</label>
+                    <textarea id="rehla-confirm-message"></textarea>
+                </div>
+                <div class="actions">
+                    <button type="button" class="btn btn-plain" id="rehla-confirm-no">{{ __('rehla::rehla.confirm.not_sent') }}</button>
+                    <button type="button" class="btn btn-wa" id="rehla-confirm-yes">{{ __('rehla::rehla.confirm.sent') }}</button>
+                </div>
+            </div>
+            <div id="rehla-compose">
             <dl>
                 <dt>{{ __('rehla::rehla.modal.name') }}</dt>
                 <dd id="rehla-modal-name"></dd>
@@ -119,6 +131,7 @@
             <div class="actions">
                 <button type="button" class="btn btn-plain" id="rehla-modal-cancel">{{ __('rehla::rehla.modal.cancel') }}</button>
                 <button type="button" class="btn btn-wa" id="rehla-modal-send">{{ __('rehla::rehla.modal.send') }}</button>
+            </div>
             </div>
         </div>
     </div>
@@ -148,10 +161,15 @@
             var number = '';
             var currentName = '';
             var currentUserId = '';
+            var pendingRecord = Promise.resolve(null);
+            var composeEl = document.getElementById('rehla-compose');
+            var confirmEl = document.getElementById('rehla-confirm');
+            var confirmMessageEl = document.getElementById('rehla-confirm-message');
             var storeUrl = @json(route('rehla.follow-ups.store'));
             var historyUrl = @json(route('rehla.follow-ups.index'));
+            var confirmUrl = @json(route('rehla.follow-ups.confirm', ['id' => '__ID__']));
             var csrfToken = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
-@php($rehlaJsLabels = ['by' => __('rehla::rehla.history.by'), 'about' => __('rehla::rehla.history.about'), 'empty' => __('rehla::rehla.history.empty'), 'loading' => __('rehla::rehla.history.loading'), 'recent' => __('rehla::rehla.modal.recent_warning')])
+@php($rehlaJsLabels = ['by' => __('rehla::rehla.history.by'), 'about' => __('rehla::rehla.history.about'), 'empty' => __('rehla::rehla.history.empty'), 'loading' => __('rehla::rehla.history.loading'), 'recent' => __('rehla::rehla.modal.recent_warning'), 'status' => ['sent' => __('rehla::rehla.history.status.sent'), 'opened' => __('rehla::rehla.history.status.opened'), 'not_sent' => __('rehla::rehla.history.status.not_sent')]])
             var labels = @json($rehlaJsLabels);
 
             function fillSelect(selectedId) {
@@ -186,6 +204,8 @@
                     number = button.getAttribute('data-number') || '';
                     currentName = button.getAttribute('data-name') || '';
                     currentUserId = button.getAttribute('data-user-id') || '';
+                    composeEl.hidden = false;
+                    confirmEl.hidden = true;
                     nameEl.textContent = currentName;
                     var recent = button.getAttribute('data-recent-followup');
                     warningEl.hidden = !recent;
@@ -222,27 +242,60 @@
                     }
                 });
 
-                try {
-                    fetch(storeUrl, {
+                pendingRecord = fetch(storeUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: JSON.stringify({
+                        user_id: currentUserId,
+                        message: message,
+                        template_id: selected ? selected.id : null,
+                        journey: selected ? selected.journey : null,
+                        step: selected ? selected.step : null
+                    })
+                }).then(function (response) {
+                    return response.ok ? response.json() : null;
+                }).then(function (data) {
+                    return data && data.id ? data.id : null;
+                }).catch(function () {
+                    return null;
+                });
+
+                window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(message), '_blank', 'noopener');
+
+                confirmMessageEl.value = message;
+                composeEl.hidden = true;
+                confirmEl.hidden = false;
+            });
+
+            function settle(outcome) {
+                var text = confirmMessageEl.value;
+                pendingRecord.then(function (id) {
+                    if (id === null) {
+                        overlay.classList.remove('open');
+                        return null;
+                    }
+                    return fetch(confirmUrl.replace('__ID__', id), {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
                             'Accept': 'application/json',
                             'X-CSRF-TOKEN': csrfToken
                         },
-                        body: JSON.stringify({
-                            user_id: currentUserId,
-                            message: message,
-                            template_id: selected ? selected.id : null,
-                            journey: selected ? selected.journey : null,
-                            step: selected ? selected.step : null
-                        }),
-                        keepalive: true
+                        body: JSON.stringify({outcome: outcome, message: text})
+                    }).then(function () {
+                        window.location.reload();
                     });
-                } catch (error) { /* recording is best-effort; never block the admin */ }
+                }).catch(function () {
+                    overlay.classList.remove('open');
+                });
+            }
 
-                window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(message), '_blank', 'noopener');
-            });
+            document.getElementById('rehla-confirm-yes').addEventListener('click', function () { settle('sent'); });
+            document.getElementById('rehla-confirm-no').addEventListener('click', function () { settle('not_sent'); });
 
             var historyOverlay = document.getElementById('rehla-history-modal');
             var historyTitle = document.getElementById('rehla-history-title');
@@ -264,7 +317,7 @@
                     var meta = document.createElement('div');
                     meta.className = 'followup-meta';
                     meta.dir = 'auto';
-                    var bits = [item.ago];
+                    var bits = [item.ago, labels.status[item.status] || item.status];
                     if (item.sender_name) {
                         bits.push(labels.by + ' ' + item.sender_name);
                     }

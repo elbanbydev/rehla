@@ -122,7 +122,7 @@ it('shows the last follow-up time and the info button in the table', function ()
 
     RehlaFollowUp::query()->create([
         'trackable_type' => $user->getMorphClass(), 'trackable_id' => $user->id,
-        'sender_name' => 'Admin', 'message' => 'أهلاً',
+        'sender_name' => 'Admin', 'message' => 'أهلاً', 'status' => 'sent', 'sent_at' => now(),
     ]);
     $this->travel(3)->hours();
 
@@ -155,7 +155,7 @@ it('warns in the modal when the user was followed up recently', function () {
     $this->allowPanel();
     $user = $this->makeUser(['phone' => '01070645696']);
     RehlaFollowUp::query()->create([
-        'trackable_type' => $user->getMorphClass(), 'trackable_id' => $user->id, 'message' => 'x',
+        'trackable_type' => $user->getMorphClass(), 'trackable_id' => $user->id, 'message' => 'x', 'status' => 'sent', 'sent_at' => now(),
     ]);
 
     $this->get('/rehla')->assertOk()->assertSee('data-recent-followup="', false);
@@ -165,7 +165,7 @@ it('does not warn for old follow-ups or when the warning is off', function () {
     $this->allowPanel();
     $user = $this->makeUser(['phone' => '01070645696']);
     RehlaFollowUp::query()->create([
-        'trackable_type' => $user->getMorphClass(), 'trackable_id' => $user->id, 'message' => 'x',
+        'trackable_type' => $user->getMorphClass(), 'trackable_id' => $user->id, 'message' => 'x', 'status' => 'sent', 'sent_at' => now(),
     ]);
 
     config()->set('rehla.follow_up.warn_within_hours', 0);
@@ -174,4 +174,108 @@ it('does not warn for old follow-ups or when the warning is off', function () {
     config()->set('rehla.follow_up.warn_within_hours', 24);
     $this->travel(2)->days();
     $this->get('/rehla')->assertOk()->assertDontSee('data-recent-followup="', false);
+});
+
+it('records new follow-ups as opened, not sent', function () {
+    $this->actingAs($this->makeUser());
+    $user = $this->makeUser();
+
+    $this->postJson('/rehla/follow-ups', ['user_id' => $user->id, 'message' => 'hi'])->assertOk();
+
+    $followUp = RehlaFollowUp::query()->sole();
+    expect($followUp->status)->toBe('opened')->and($followUp->sent_at)->toBeNull();
+});
+
+it('does not count an opened-then-abandoned follow-up as last follow-up or warning', function () {
+    $this->actingAs($this->makeUser(['phone' => '01000000000']));
+    $user = $this->makeUser(['phone' => '01070645696']);
+
+    $this->postJson('/rehla/follow-ups', ['user_id' => $user->id, 'message' => 'hi'])->assertOk();
+
+    $this->get('/rehla')->assertOk()
+        ->assertDontSee('data-recent-followup="', false)
+        ->assertSee('Never');
+});
+
+it('confirms a follow-up as sent with the text actually sent', function () {
+    $admin = $this->makeUser();
+    $this->actingAs($admin);
+    $user = $this->makeUser();
+    $id = $this->postJson('/rehla/follow-ups', ['user_id' => $user->id, 'message' => 'draft'])->json('id');
+
+    $this->postJson("/rehla/follow-ups/{$id}/confirm", ['outcome' => 'sent', 'message' => 'edited text'])
+        ->assertOk()->assertJson(['status' => 'sent']);
+
+    $followUp = RehlaFollowUp::query()->findOrFail($id);
+    expect($followUp->status)->toBe('sent')
+        ->and($followUp->message)->toBe('edited text')
+        ->and($followUp->sent_at)->not->toBeNull();
+
+    $this->get('/rehla')->assertOk()->assertSee('ago');
+});
+
+it('keeps the draft text when confirming without an edit', function () {
+    $this->actingAs($this->makeUser());
+    $user = $this->makeUser();
+    $id = $this->postJson('/rehla/follow-ups', ['user_id' => $user->id, 'message' => 'draft'])->json('id');
+
+    $this->postJson("/rehla/follow-ups/{$id}/confirm", ['outcome' => 'sent'])->assertOk();
+
+    expect(RehlaFollowUp::query()->findOrFail($id)->message)->toBe('draft');
+});
+
+it('marks an abandoned follow-up as not sent', function () {
+    $this->actingAs($this->makeUser());
+    $user = $this->makeUser();
+    $id = $this->postJson('/rehla/follow-ups', ['user_id' => $user->id, 'message' => 'draft'])->json('id');
+
+    $this->postJson("/rehla/follow-ups/{$id}/confirm", ['outcome' => 'not_sent'])->assertOk();
+
+    $followUp = RehlaFollowUp::query()->findOrFail($id);
+    expect($followUp->status)->toBe('not_sent')->and($followUp->sent_at)->toBeNull();
+});
+
+it('settles a follow-up only once', function () {
+    $this->actingAs($this->makeUser());
+    $user = $this->makeUser();
+    $id = $this->postJson('/rehla/follow-ups', ['user_id' => $user->id, 'message' => 'draft'])->json('id');
+
+    $this->postJson("/rehla/follow-ups/{$id}/confirm", ['outcome' => 'not_sent'])->assertOk();
+    $this->postJson("/rehla/follow-ups/{$id}/confirm", ['outcome' => 'sent'])->assertStatus(409);
+});
+
+it('only lets the admin who opened the draft confirm it', function () {
+    $this->actingAs($this->makeUser());
+    $user = $this->makeUser();
+    $id = $this->postJson('/rehla/follow-ups', ['user_id' => $user->id, 'message' => 'draft'])->json('id');
+
+    $this->actingAs($this->makeUser());
+    $this->postJson("/rehla/follow-ups/{$id}/confirm", ['outcome' => 'sent'])->assertForbidden();
+
+    expect(RehlaFollowUp::query()->findOrFail($id)->status)->toBe('opened');
+});
+
+it('validates the confirm outcome and 404s unknown records', function () {
+    $this->actingAs($this->makeUser());
+
+    $this->postJson('/rehla/follow-ups/999/confirm', ['outcome' => 'sent'])->assertNotFound();
+    $this->postJson('/rehla/follow-ups/999/confirm', ['outcome' => 'maybe'])->assertUnprocessable();
+});
+
+it('exposes the status in the history and treats legacy rows as unconfirmed', function () {
+    $this->actingAs($this->makeUser());
+    $user = $this->makeUser();
+    RehlaFollowUp::query()->create([
+        'trackable_type' => $user->getMorphClass(), 'trackable_id' => $user->id, 'message' => 'legacy',
+    ]);
+
+    $items = $this->getJson('/rehla/follow-ups?user_id='.$user->id)->assertOk()->json('items');
+
+    expect($items[0]['status'])->toBe('opened');
+});
+
+it('requires the panel gate to confirm', function () {
+    config()->set('rehla.panel.gate', 'undefined-ability');
+
+    $this->postJson('/rehla/follow-ups/1/confirm', ['outcome' => 'sent'])->assertForbidden();
 });
