@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v0.5.0 - 2026-12-03
+
+First tagged release (earlier version headings below are development history and were never tagged). Highlights: automatic WhatsApp sending (rules, consent, webhook, panel tab, dry run, hardening), the "confirm sent" step, the rename to Rehla, and a refreshed package description and README.
+
 ### Changed (metadata)
 - Refreshed the package description, keywords and README intro (EN and AR) to cover automatic sending; GitHub repo description and topics set.
 
