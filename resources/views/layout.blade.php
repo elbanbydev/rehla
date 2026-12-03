@@ -52,6 +52,7 @@
         .followup-item { border-bottom: 1px solid #e5e7eb; padding: 0.5rem 0; }
         .followup-item:last-child { border-bottom: 0; }
         .followup-meta { color: #6b7280; font-size: 0.78rem; margin-top: 0.15rem; }
+        .followup-warning { background: #fef3c7; color: #92400e; border-radius: 6px; padding: 0.5rem 0.7rem; font-size: 0.85rem; margin-bottom: 0.7rem; }
         .followup-message { white-space: pre-wrap; font-size: 0.88rem; }
     </style>
 </head>

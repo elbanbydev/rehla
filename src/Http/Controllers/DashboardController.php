@@ -131,6 +131,7 @@ final class DashboardController
             'phones' => $phones,
             'lastSeen' => $lastSeen,
             'lastFollowUps' => $lastFollowUps,
+            'warnWithinHours' => max(0, (int) config('rihla.follow_up.warn_within_hours', 24)),
             'nameAttribute' => $nameAttribute,
             'userColumns' => $userColumns,
         ]);

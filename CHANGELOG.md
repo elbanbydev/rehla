@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- The WhatsApp modal warns when the user was followed up within `rihla.follow_up.warn_within_hours` (default 24, 0 turns it off). It never blocks sending.
+
 ## v0.4.0 - 2026-12-03
 
 ### Added

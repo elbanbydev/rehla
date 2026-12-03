@@ -32,6 +32,7 @@ return [
     'no_phone' => 'No number saved',
     'empty_users' => 'No users match this filter.',
     'modal' => [
+        'recent_warning' => 'Someone already followed up with this user recently. Check the history first.',
         'title' => 'Send a WhatsApp message',
         'name' => 'User',
         'number' => 'Number',

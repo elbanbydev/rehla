@@ -73,6 +73,9 @@
                     @if($phones[$user->getKey()] !== null)
                         <button type="button" class="btn btn-wa" data-rihla-wa
                                 data-user-id="{{ $user->getKey() }}"
+                                @if ($warnWithinHours > 0 && ($lastFollowUps[$user->getKey()] ?? null) !== null && $lastFollowUps[$user->getKey()]->gt(now()->subHours($warnWithinHours)))
+                                data-recent-followup="{{ $lastFollowUps[$user->getKey()]->diffForHumans() }}"
+                                @endif
                                 data-name="{{ $user->getAttribute($nameAttribute) }}"
                                 data-number="{{ $phones[$user->getKey()] }}"
                                 data-suggested="{{ $suggestions[$user->getKey()] ?? '' }}">
@@ -104,6 +107,7 @@
                 <dt>{{ __('rihla::rihla.modal.number') }}</dt>
                 <dd id="rihla-modal-number" dir="ltr"></dd>
             </dl>
+            <div class="followup-warning" id="rihla-modal-warning" hidden></div>
             <div class="field">
                 <label for="rihla-modal-template">{{ __('rihla::rihla.modal.template') }}</label>
                 <select id="rihla-modal-template"></select>
@@ -137,6 +141,7 @@
             var templates = JSON.parse(document.getElementById('rihla-templates').textContent);
             var overlay = document.getElementById('rihla-modal');
             var nameEl = document.getElementById('rihla-modal-name');
+            var warningEl = document.getElementById('rihla-modal-warning');
             var numberEl = document.getElementById('rihla-modal-number');
             var selectEl = document.getElementById('rihla-modal-template');
             var messageEl = document.getElementById('rihla-modal-message');
@@ -146,7 +151,7 @@
             var storeUrl = @json(route('rihla.follow-ups.store'));
             var historyUrl = @json(route('rihla.follow-ups.index'));
             var csrfToken = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
-@php($rihlaJsLabels = ['by' => __('rihla::rihla.history.by'), 'about' => __('rihla::rihla.history.about'), 'empty' => __('rihla::rihla.history.empty'), 'loading' => __('rihla::rihla.history.loading')])
+@php($rihlaJsLabels = ['by' => __('rihla::rihla.history.by'), 'about' => __('rihla::rihla.history.about'), 'empty' => __('rihla::rihla.history.empty'), 'loading' => __('rihla::rihla.history.loading'), 'recent' => __('rihla::rihla.modal.recent_warning')])
             var labels = @json($rihlaJsLabels);
 
             function fillSelect(selectedId) {
@@ -182,6 +187,9 @@
                     currentName = button.getAttribute('data-name') || '';
                     currentUserId = button.getAttribute('data-user-id') || '';
                     nameEl.textContent = currentName;
+                    var recent = button.getAttribute('data-recent-followup');
+                    warningEl.hidden = !recent;
+                    warningEl.textContent = recent ? labels.recent + ' (' + recent + ')' : '';
                     numberEl.textContent = number;
                     fillSelect(button.getAttribute('data-suggested') || '');
                     syncMessage();
