@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Added
+- `rehla.follow_up.confirm_sent` (default `true`). Set it to `false` to skip the "did you actually send it?" step; opening WhatsApp then records the follow-up as sent immediately.
+- `php artisan rehla:install`: publishes the config if missing and runs only Rehla's migrations (idempotent, `--force` for production).
+
+### Changed
+- The panel answers 503 with a clear message when the Rehla tables are missing, and the `rehla.activity` middleware logs and continues instead of failing the host request when tracking cannot write.
+
 ### Changed
 - Follow-ups now distinguish "WhatsApp opened" from "admin confirmed sent". Opening WhatsApp records an `opened` (unconfirmed) follow-up. After opening, the modal asks "Did you actually send it?" and lets the admin correct the text. Only `sent` records feed the Last follow-up column and the recent-follow-up warning. Abandoned drafts are kept in the history as "Not sent".
 - Only the admin who opened a draft can confirm it, and only once.

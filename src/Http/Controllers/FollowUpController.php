@@ -64,6 +64,8 @@ final class FollowUpController
             $senderName = is_string($name) ? $name : null;
         }
 
+        $confirmSent = (bool) config('rehla.follow_up.confirm_sent', true);
+
         $followUp = RehlaFollowUp::query()->create([
             'trackable_type' => $user->getMorphClass(),
             'trackable_id' => $user->getKey(),
@@ -76,10 +78,11 @@ final class FollowUpController
             'step' => $step,
             'message' => $data['message'],
             'channel' => 'whatsapp',
-            'status' => RehlaFollowUp::STATUS_OPENED,
+            'status' => $confirmSent ? RehlaFollowUp::STATUS_OPENED : RehlaFollowUp::STATUS_SENT,
+            'sent_at' => $confirmSent ? null : now(),
         ]);
 
-        return response()->json(['ok' => true, 'id' => $followUp->getKey()]);
+        return response()->json(['ok' => true, 'id' => $followUp->getKey(), 'status' => $followUp->status]);
     }
 
     /**

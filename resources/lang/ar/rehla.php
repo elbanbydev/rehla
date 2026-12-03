@@ -19,6 +19,7 @@ return [
     'last_visit' => 'آخر زيارة',
     'last_followup' => 'آخر متابعة',
     'never_followup' => 'لسه',
+    'missing_tables' => 'جداول Rehla مش موجودة. شغّل: php artisan rehla:install',
     'confirm' => [
         'question' => 'بعتّها فعلاً على واتساب؟',
         'actual_text' => 'النص اللي بعتّه فعلاً',

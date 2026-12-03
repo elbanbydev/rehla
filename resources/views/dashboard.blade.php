@@ -167,6 +167,7 @@
             var confirmMessageEl = document.getElementById('rehla-confirm-message');
             var storeUrl = @json(route('rehla.follow-ups.store'));
             var historyUrl = @json(route('rehla.follow-ups.index'));
+            var confirmSent = @json($confirmSent);
             var confirmUrl = @json(route('rehla.follow-ups.confirm', ['id' => '__ID__']));
             var csrfToken = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
 @php($rehlaJsLabels = ['by' => __('rehla::rehla.history.by'), 'about' => __('rehla::rehla.history.about'), 'empty' => __('rehla::rehla.history.empty'), 'loading' => __('rehla::rehla.history.loading'), 'recent' => __('rehla::rehla.modal.recent_warning'), 'status' => ['sent' => __('rehla::rehla.history.status.sent'), 'opened' => __('rehla::rehla.history.status.opened'), 'not_sent' => __('rehla::rehla.history.status.not_sent')]])
@@ -265,6 +266,13 @@
                 });
 
                 window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(message), '_blank', 'noopener');
+
+                if (!confirmSent) {
+                    pendingRecord.then(function () {
+                        window.location.reload();
+                    });
+                    return;
+                }
 
                 confirmMessageEl.value = message;
                 composeEl.hidden = true;

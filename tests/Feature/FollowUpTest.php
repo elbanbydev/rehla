@@ -279,3 +279,33 @@ it('requires the panel gate to confirm', function () {
 
     $this->postJson('/rehla/follow-ups/1/confirm', ['outcome' => 'sent'])->assertForbidden();
 });
+
+it('records the follow-up as sent right away when confirmation is turned off', function () {
+    config()->set('rehla.follow_up.confirm_sent', false);
+    $this->actingAs($this->makeUser());
+    $user = $this->makeUser();
+
+    $this->postJson('/rehla/follow-ups', ['user_id' => $user->id, 'message' => 'hi'])
+        ->assertOk()->assertJson(['status' => 'sent']);
+
+    $followUp = RehlaFollowUp::query()->sole();
+    expect($followUp->status)->toBe('sent')->and($followUp->sent_at)->not->toBeNull();
+});
+
+it('keeps asking for confirmation by default', function () {
+    $this->actingAs($this->makeUser());
+    $user = $this->makeUser();
+
+    $this->postJson('/rehla/follow-ups', ['user_id' => $user->id, 'message' => 'hi'])
+        ->assertOk()->assertJson(['status' => 'opened']);
+});
+
+it('tells the page whether to show the confirm step', function () {
+    $this->allowPanel();
+    $this->makeUser(['phone' => '01070645696']);
+
+    $this->get('/rehla')->assertOk()->assertSee('var confirmSent = true', false);
+
+    config()->set('rehla.follow_up.confirm_sent', false);
+    $this->get('/rehla')->assertOk()->assertSee('var confirmSent = false', false);
+});
