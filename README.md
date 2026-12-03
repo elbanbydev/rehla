@@ -175,4 +175,38 @@ Webhook (delivery status and STOP replies). It is only registered when the meta 
 
 In the panel, opted-out users get an "Opted out" mark and the follow-up modal asks for an explicit override before a manual message to them.
 
-Rules, the panel tab and hardening come in the next releases, so do not point automation at real users yet.
+
+### Rules and the engine
+
+Rules say who gets which message and when. Define them in `rehla.automation.rules` (code, always available) or in the `rehla_automation_rules` table (the panel tab comes in the next release). Both run together.
+
+```php
+'rules' => [
+    'stuck-profile' => [
+        'journey' => 'default',
+        'step' => 'profile',                          // optional; omit for "the step they are due on"
+        'condition' => 'step_started_not_finished_for',
+        'after_days' => 2,                            // or after_hours / after_weeks
+        'message' => 'Hi {name}, finish "{step}" in {journey}',   // or 'template_id' => 3
+        'max_sends_per_user' => 1,
+        // Meta: approved template name; params are placeholder names filling {{1}}, {{2}}
+        // 'provider_template' => ['name' => 'nudge_v1', 'language' => 'ar', 'params' => ['name', 'step']],
+    ],
+],
+```
+
+Conditions: `inactive_for` (no visit for the time), `step_not_started_for` (the step they are due on has not started, counted from their last completed step or registration), `step_started_not_finished_for`. Placeholders: `{name}`, `{step}`, `{journey}`, `{days_inactive}`.
+
+Run it from the scheduler (every 5 to 15 minutes) and start with a dry run:
+
+```php
+Schedule::command('rehla:automate')->everyTenMinutes();
+```
+```bash
+php artisan rehla:automate --dry-run     # who would be messaged, who is skipped and why
+php artisan rehla:automate --rule=stuck-profile
+```
+
+Guards, in order, each skip counted with its reason: valid phone, consent (and no opt-out), quiet hours, cooldown, manual lock, already queued, max sends per user, then global limits. All are in `rehla.automation`: `quiet_hours` (default 21:00 to 09:00, app timezone, optional per-user timezone column), `cooldown_hours` (72, or per rule), `manual_lock_hours` (2: an admin's open WhatsApp draft blocks automation), `limits` (`per_hour`, `per_day`, `per_run`; 0 turns one off). Just before sending, the job cancels the message if an admin messaged that user by hand in the meantime.
+
+The panel tab and hardening come in the next releases, so do not point automation at real users yet.

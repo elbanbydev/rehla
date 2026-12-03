@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Rehla\Automation\FollowUpSender;
 use Rehla\Automation\ProviderManager;
+use Rehla\Console\AutomateCommand;
 use Rehla\Console\InstallCommand;
 use Rehla\Console\ReportCommand;
 use Rehla\Http\Middleware\AuthorizePanel;
@@ -54,7 +55,7 @@ final class RehlaServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([InstallCommand::class, ReportCommand::class]);
+            $this->commands([InstallCommand::class, ReportCommand::class, AutomateCommand::class]);
 
             $this->publishes([
                 __DIR__.'/../config/rehla.php' => $this->app->configPath('rehla.php'),

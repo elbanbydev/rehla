@@ -48,6 +48,23 @@ final class SendAutomatedFollowUp implements ShouldQueue
             return;
         }
 
+        if ($followUp->source === RehlaFollowUp::SOURCE_AUTOMATION && $followUp->rule_id !== null || str_contains((string) $followUp->idempotency_key, ':user:')) {
+            // An admin may have messaged this user by hand while this waited.
+            $manual = RehlaFollowUp::query()
+                ->where('trackable_type', $followUp->trackable_type)
+                ->where('trackable_id', $followUp->trackable_id)
+                ->where('source', '!=', RehlaFollowUp::SOURCE_AUTOMATION)
+                ->whereIn('status', [RehlaFollowUp::STATUS_SENT, RehlaFollowUp::STATUS_OPENED])
+                ->where('created_at', '>=', $followUp->created_at)
+                ->exists();
+
+            if ($manual) {
+                $followUp->forceFill(['status' => RehlaFollowUp::STATUS_CANCELLED, 'skip_reason' => 'manual_sent'])->save();
+
+                return;
+            }
+        }
+
         $payload = $followUp->payload ?? [];
         $phone = $payload['phone'] ?? null;
 
