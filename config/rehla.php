@@ -125,6 +125,34 @@ return [
             ],
         ],
 
+        // Safety limits. All changeable; 0 or null turns a limit off.
+        'cooldown_hours' => 72,        // no automatic message within this long after any sent follow-up
+        'manual_lock_hours' => 2,      // an admin's open WhatsApp draft blocks automation this long
+        'limits' => [
+            'per_hour' => 60,
+            'per_day' => 500,
+            'per_run' => 100,
+        ],
+        // No automatic sends in this window (local time; may cross midnight).
+        // user_timezone_attribute: a user column holding an IANA timezone.
+        'quiet_hours' => [
+            'start' => '21:00',
+            'end' => '09:00',
+            'timezone' => null,            // null = app timezone
+            'user_timezone_attribute' => null,
+        ],
+        // User column used as "registered at" when nothing else is known.
+        'registered_attribute' => 'created_at',
+
+        // Rules in code. Each: journey, condition (inactive_for,
+        // step_not_started_for, step_started_not_finished_for), one of
+        // after_hours / after_days / after_weeks, message (with {name},
+        // {step}, {journey}, {days_inactive}) or template_id, optional step,
+        // cooldown_hours, max_sends_per_user (default 1), provider_template
+        // ['name' => ..., 'language' => ..., 'params' => ['name', 'step']].
+        // Rules created in the panel (database) run alongside these.
+        'rules' => [],
+
         // Where queued sends run. null = the app defaults.
         'queue' => ['connection' => null, 'name' => null],
 
