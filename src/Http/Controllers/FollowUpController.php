@@ -159,6 +159,8 @@ final class FollowUpController
                 'sender_name' => $followUp->sender_name,
                 'channel' => $followUp->channel,
                 'status' => $followUp->status,
+                'source' => $followUp->source,
+                'delivery_status' => $followUp->delivery_status,
                 'at' => $followUp->created_at->toIso8601String(),
                 'ago' => $followUp->created_at->diffForHumans(),
             ])->values()->all(),

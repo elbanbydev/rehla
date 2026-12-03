@@ -139,3 +139,25 @@ composer check   # pint --test, phpstan level 8, pest
 ## License
 
 MIT. See [LICENSE.md](LICENSE.md).
+
+
+## Automatic WhatsApp sending (optional, in progress)
+
+Manual follow-up stays as it is. Automation is a separate, optional layer that is **off by default**. Every setting lives in `config/rehla.php` and env first; showing any of it in the panel is your choice.
+
+```env
+REHLA_AUTOMATION_ENABLED=true
+REHLA_AUTOMATION_PROVIDER=log      # log (dry run), meta, http, or your own
+REHLA_META_PHONE_NUMBER_ID=...
+REHLA_META_ACCESS_TOKEN=...
+```
+
+Providers (`rehla.automation.providers`):
+- `log`: dry run. Logs the message, sends nothing. Its rows are marked "Dry run" and never count as a real follow-up. Start here.
+- `meta`: WhatsApp Business Cloud API. Outside the 24-hour customer service window Meta only accepts approved templates, so automatic nudges need a template name; free text only works inside the window. Meta bills per message by category, and you pay Meta, not Rehla.
+- `http`: any service that takes an HTTP request. The body is a config array with `{phone}`, `{message}`, `{template}`, `{language}`, `{idempotency_key}` placeholders. HTTPS only, and private or loopback addresses are refused unless you turn that off for development.
+- Your own: `app(Rehla\Automation\ProviderManager::class)->extend('acme', fn (array $config) => new AcmeProvider(...))`, then `'driver' => 'acme'` in config.
+
+Sends run on your queue (`rehla.automation.queue`), so run a queue worker. Temporary failures (timeouts, 429, 5xx) retry with the delays in `rehla.automation.retry.backoff_seconds` (seconds: 60 = a minute, 3600 = an hour); permanent ones are marked failed with the provider's reason. Every automatic send is recorded in the same follow-up history as manual ones, labelled "Automatic".
+
+This release adds the sending layer only (`Rehla\Automation\FollowUpSender::queue($user, $message)`). Consent and STOP handling, rules and the panel tab come in the next releases, so do not point it at real users yet.

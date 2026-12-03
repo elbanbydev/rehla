@@ -27,7 +27,13 @@ return [
         'sent' => 'أيوه بعتّها',
     ],
     'history' => [
+        'automatic' => 'تلقائي',
         'status' => [
+            'queued' => 'في الانتظار',
+            'failed' => 'فشلت',
+            'simulated' => 'تجريبي',
+            'cancelled' => 'اتلغت',
+
             'sent' => 'اتبعتت',
             'opened' => 'غير مؤكدة',
             'not_sent' => 'ماتبعتتش',

@@ -139,3 +139,25 @@ composer check   # pint --test, phpstan level 8, pest
 ## الترخيص
 
 MIT. شوف [LICENSE.md](../../LICENSE.md).
+
+
+## الإرسال التلقائي على واتساب (اختياري، تحت التنفيذ)
+
+المتابعة اليدوية زي ما هي. الإرسال التلقائي طبقة منفصلة واختيارية و**مقفولة افتراضياً**. كل إعداد موجود في `config/rehla.php` والـ env الأول، وإظهار أي حاجة منها في البانل قرارك أنت.
+
+```env
+REHLA_AUTOMATION_ENABLED=true
+REHLA_AUTOMATION_PROVIDER=log      # log (تجريبي), meta, http, أو بتاعك
+REHLA_META_PHONE_NUMBER_ID=...
+REHLA_META_ACCESS_TOKEN=...
+```
+
+مقدّمو الخدمة (`rehla.automation.providers`):
+- `log`: تجربة. بيسجّل الرسالة في اللوج ومبيبعتش حاجة. سجلاته بتتعلّم "تجريبي" ومبتتحسبش متابعة حقيقية. ابدأ بيه.
+- `meta`: واجهة WhatsApp Business Cloud. برّه نافذة الـ24 ساعة ميتا بتقبل قوالب معتمدة بس، فالرسائل التلقائية محتاجة اسم قالب. النص الحر بيشتغل جوه النافذة بس. ميتا بتحاسب على كل رسالة حسب الفئة، وأنت بتدفع لميتا مش لـ Rehla.
+- `http`: أي خدمة بتقبل طلب HTTP. الـ body مصفوفة في الكونفيج فيها `{phone}` و`{message}` و`{template}` و`{language}` و`{idempotency_key}`. HTTPS بس، والعناوين الخاصة والـ loopback مرفوضة إلا لو قفلت ده للتطوير.
+- بتاعك: `app(Rehla\Automation\ProviderManager::class)->extend('acme', fn (array $config) => new AcmeProvider(...))` وبعدين `'driver' => 'acme'` في الكونفيج.
+
+الإرسال بيشتغل على الـ queue بتاعك (`rehla.automation.queue`)، فلازم يكون عندك queue worker شغال. الأعطال المؤقتة (timeout أو 429 أو 5xx) بتتعاد بالمهل في `rehla.automation.retry.backoff_seconds` (بالثواني: 60 = دقيقة، 3600 = ساعة)، والدائمة بتتعلّم فاشلة مع سبب المزوّد. كل إرسال تلقائي بيتسجّل في نفس سجل المتابعات زي اليدوي وعليه علامة "تلقائي".
+
+الإصدار ده فيه طبقة الإرسال بس (`Rehla\Automation\FollowUpSender::queue($user, $message)`). الموافقة ومعالجة STOP والقواعد وتاب البانل جايين في الإصدارات الجاية، فلسه متوجهوش على مستخدمين حقيقيين.

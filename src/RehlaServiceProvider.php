@@ -10,6 +10,8 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Rehla\Automation\FollowUpSender;
+use Rehla\Automation\ProviderManager;
 use Rehla\Console\InstallCommand;
 use Rehla\Console\ReportCommand;
 use Rehla\Http\Middleware\AuthorizePanel;
@@ -40,6 +42,9 @@ final class RehlaServiceProvider extends ServiceProvider
         $this->app->singleton(ProgressQuery::class, static fn (Application $app): ProgressQuery => new ProgressQuery(
             $app->make(JourneyRegistry::class),
         ));
+
+        $this->app->singleton(ProviderManager::class);
+        $this->app->singleton(FollowUpSender::class);
 
         $this->app->singleton(TemplateSuggester::class, static fn (): TemplateSuggester => new TemplateSuggester);
     }

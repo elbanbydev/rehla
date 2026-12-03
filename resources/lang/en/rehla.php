@@ -27,7 +27,13 @@ return [
         'sent' => 'Yes, I sent it',
     ],
     'history' => [
+        'automatic' => 'Automatic',
         'status' => [
+            'queued' => 'Queued',
+            'failed' => 'Failed',
+            'simulated' => 'Dry run',
+            'cancelled' => 'Cancelled',
+
             'sent' => 'Sent',
             'opened' => 'Unconfirmed',
             'not_sent' => 'Not sent',

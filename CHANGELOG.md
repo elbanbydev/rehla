@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added (automation, phase A: sending layer)
+- `rehla.automation` config (off by default): provider contract with `meta` (WhatsApp Business Cloud API), generic `http` and `log` (dry run) drivers, custom drivers via `ProviderManager::extend`.
+- `FollowUpSender::queue()` records an automatic follow-up (`source = automation`) and sends it on the queue, with retries for temporary failures, an idempotency key and failure reasons.
+- Follow-up log columns for source, provider message id, delivery status, errors, attempts and payload (additive migration). History shows "Automatic" and the new statuses (queued, failed, dry run, cancelled). Dry-run and failed rows never count as the last follow-up.
+
 ### Added
 - `rehla.follow_up.confirm_sent` (default `true`). Set it to `false` to skip the "did you actually send it?" step; opening WhatsApp then records the follow-up as sent immediately.
 - `php artisan rehla:install`: publishes the config if missing and runs only Rehla's migrations (idempotent, `--force` for production).
