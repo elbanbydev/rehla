@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fixed
+- History popup text follows its own direction (mixed Arabic/English messages), and the (i) button no longer wraps under the follow-up time.
+
 ### Added
 - The WhatsApp modal warns when the user was followed up within `rihla.follow_up.warn_within_hours` (default 24, 0 turns it off). It never blocks sending.
 
