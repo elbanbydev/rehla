@@ -63,6 +63,9 @@ return [
         'path' => 'rehla',
         'middleware' => ['web'],
         'gate' => 'viewRehla',
+        // Show the Automation tab (rules, dry-run preview, history). false
+        // hides it and closes its routes; rules still work from config.
+        'automation_tab' => true,
     ],
 
     /*
