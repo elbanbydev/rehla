@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.4.0 - 2026-12-03
+
+### Added
+- Follow-up tracking: when the admin confirms the WhatsApp modal, Rihla records who followed up, when, the exact message sent, and the template/journey/step it was about (template title snapshotted, so history survives template edits and deletions).
+- "Last follow-up" column in the panel table, next to "Last visit", so no two admins message the same user twice.
+- An (i) button per row opens the follow-up history popup: every recorded message to that user, newest first (up to 50), with sender, time and subject.
+- Recording and history endpoints live behind the same panel Gate; `Rihla::forget($user)` now removes follow-up records too.
+
+
 ## v0.3.1 - 2026-12-03
 
 ### Added

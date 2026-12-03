@@ -11,6 +11,7 @@ use Rihla\Enums\StepStatus;
 use Rihla\Events\StepCompleted;
 use Rihla\Events\StepStarted;
 use Rihla\Models\RihlaActivity;
+use Rihla\Models\RihlaFollowUp;
 use Rihla\Models\RihlaStepProgress;
 
 /**
@@ -139,6 +140,7 @@ final class ProgressTracker
     {
         RihlaStepProgress::query()->whereMorphedTo('trackable', $user)->delete();
         RihlaActivity::query()->whereMorphedTo('trackable', $user)->delete();
+        RihlaFollowUp::query()->whereMorphedTo('trackable', $user)->delete();
     }
 
     /**

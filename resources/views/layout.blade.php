@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', __('rihla::rihla.panel_title'))</title>
     <style>
         :root { color-scheme: light; }
@@ -47,6 +48,11 @@
         .modal select { width: 100%; padding: 0.4rem; border: 1px solid #d1d5db; border-radius: 0.375rem; font: inherit; }
         .modal .actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1rem; }
         nav.pagination { margin-top: 1rem; }
+        .btn-info { padding: 0.1rem 0.45rem; font-size: 0.75rem; border-radius: 999px; }
+        .followup-item { border-bottom: 1px solid #e5e7eb; padding: 0.5rem 0; }
+        .followup-item:last-child { border-bottom: 0; }
+        .followup-meta { color: #6b7280; font-size: 0.78rem; margin-top: 0.15rem; }
+        .followup-message { white-space: pre-wrap; font-size: 0.88rem; }
     </style>
 </head>
 <body>

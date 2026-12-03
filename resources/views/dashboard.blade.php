@@ -33,6 +33,7 @@
             <th>{{ __('rihla::rihla.columns.started') }}</th>
             <th>{{ __('rihla::rihla.columns.not_started') }}</th>
             <th>{{ __('rihla::rihla.last_visit') }}</th>
+            <th>{{ __('rihla::rihla.last_followup') }}</th>
             <th></th>
         </tr>
         </thead>
@@ -62,8 +63,16 @@
                 </td>
                 <td>{{ $lastSeen[$user->getKey()] ?? null ? $lastSeen[$user->getKey()]->diffForHumans() : __('rihla::rihla.never_seen') }}</td>
                 <td>
+                    {{ ($lastFollowUps[$user->getKey()] ?? null) !== null ? $lastFollowUps[$user->getKey()]->diffForHumans() : __('rihla::rihla.never_followup') }}
+                    <button type="button" class="btn btn-plain btn-info" data-rihla-history
+                            data-user-id="{{ $user->getKey() }}"
+                            data-user-name="{{ $user->getAttribute($nameAttribute) }}"
+                            title="{{ __('rihla::rihla.history.title') }}">i</button>
+                </td>
+                <td>
                     @if($phones[$user->getKey()] !== null)
                         <button type="button" class="btn btn-wa" data-rihla-wa
+                                data-user-id="{{ $user->getKey() }}"
                                 data-name="{{ $user->getAttribute($nameAttribute) }}"
                                 data-number="{{ $phones[$user->getKey()] }}"
                                 data-suggested="{{ $suggestions[$user->getKey()] ?? '' }}">
@@ -78,7 +87,7 @@
             </tr>
         @empty
             <tr>
-                <td colspan="{{ count($userColumns) + 6 }}">{{ __('rihla::rihla.empty_users') }}</td>
+                <td colspan="{{ count($userColumns) + 7 }}">{{ __('rihla::rihla.empty_users') }}</td>
             </tr>
         @endforelse
         </tbody>
@@ -110,7 +119,17 @@
         </div>
     </div>
 
-    <script id="rihla-templates" type="application/json">{{ Illuminate\Support\Js::from($templates->map(static fn ($t) => ['id' => $t->id, 'title' => $t->title, 'content' => $t->content, 'type' => $t->type->value, 'step' => $t->step])->values()) }}</script>
+    <div class="modal-overlay" id="rihla-history-modal">
+        <div class="modal" role="dialog" aria-modal="true">
+            <h2 id="rihla-history-title"></h2>
+            <div id="rihla-history-body"></div>
+            <div class="actions">
+                <button type="button" class="btn btn-plain" id="rihla-history-close">{{ __('rihla::rihla.history.close') }}</button>
+            </div>
+        </div>
+    </div>
+
+    <script id="rihla-templates" type="application/json">{{ Illuminate\Support\Js::from($templates->map(static fn ($t) => ['id' => $t->id, 'title' => $t->title, 'content' => $t->content, 'type' => $t->type->value, 'step' => $t->step, 'journey' => $t->journey])->values()) }}</script>
     <script>
         (function () {
             'use strict';
@@ -123,6 +142,12 @@
             var messageEl = document.getElementById('rihla-modal-message');
             var number = '';
             var currentName = '';
+            var currentUserId = '';
+            var storeUrl = @json(route('rihla.follow-ups.store'));
+            var historyUrl = @json(route('rihla.follow-ups.index'));
+            var csrfToken = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+@php($rihlaJsLabels = ['by' => __('rihla::rihla.history.by'), 'about' => __('rihla::rihla.history.about'), 'empty' => __('rihla::rihla.history.empty'), 'loading' => __('rihla::rihla.history.loading')])
+            var labels = @json($rihlaJsLabels);
 
             function fillSelect(selectedId) {
                 selectEl.textContent = '';
@@ -155,6 +180,7 @@
                 button.addEventListener('click', function () {
                     number = button.getAttribute('data-number') || '';
                     currentName = button.getAttribute('data-name') || '';
+                    currentUserId = button.getAttribute('data-user-id') || '';
                     nameEl.textContent = currentName;
                     numberEl.textContent = number;
                     fillSelect(button.getAttribute('data-suggested') || '');
@@ -180,7 +206,94 @@
                 if (!number || !message) {
                     return;
                 }
+
+                var selected = null;
+                templates.forEach(function (template) {
+                    if (String(template.id) === selectEl.value) {
+                        selected = template;
+                    }
+                });
+
+                try {
+                    fetch(storeUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken
+                        },
+                        body: JSON.stringify({
+                            user_id: currentUserId,
+                            message: message,
+                            template_id: selected ? selected.id : null,
+                            journey: selected ? selected.journey : null,
+                            step: selected ? selected.step : null
+                        }),
+                        keepalive: true
+                    });
+                } catch (error) { /* recording is best-effort; never block the admin */ }
+
                 window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(message), '_blank', 'noopener');
+            });
+
+            var historyOverlay = document.getElementById('rihla-history-modal');
+            var historyTitle = document.getElementById('rihla-history-title');
+            var historyBody = document.getElementById('rihla-history-body');
+
+            function renderHistory(items) {
+                historyBody.textContent = '';
+                if (!items.length) {
+                    historyBody.textContent = labels.empty;
+                    return;
+                }
+                items.forEach(function (item) {
+                    var row = document.createElement('div');
+                    row.className = 'followup-item';
+                    var message = document.createElement('div');
+                    message.className = 'followup-message';
+                    message.textContent = item.message;
+                    var meta = document.createElement('div');
+                    meta.className = 'followup-meta';
+                    var bits = [item.ago];
+                    if (item.sender_name) {
+                        bits.push(labels.by + ' ' + item.sender_name);
+                    }
+                    var about = item.template_title || item.step;
+                    if (about) {
+                        bits.push(labels.about + ': ' + about);
+                    }
+                    meta.textContent = bits.join(' · ');
+                    row.appendChild(message);
+                    row.appendChild(meta);
+                    historyBody.appendChild(row);
+                });
+            }
+
+            document.querySelectorAll('[data-rihla-history]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    historyTitle.textContent = button.getAttribute('data-user-name') || '';
+                    historyBody.textContent = labels.loading;
+                    historyOverlay.classList.add('open');
+                    fetch(historyUrl + '?user_id=' + encodeURIComponent(button.getAttribute('data-user-id') || ''), {
+                        headers: {'Accept': 'application/json'}
+                    }).then(function (response) {
+                        return response.ok ? response.json() : Promise.reject(new Error('failed'));
+                    }).then(function (data) {
+                        renderHistory(data.items || []);
+                    }).catch(function () {
+                        historyBody.textContent = labels.empty;
+                    });
+                });
+            });
+
+            document.getElementById('rihla-history-close').addEventListener('click', function () {
+                historyOverlay.classList.remove('open');
+            });
+
+            historyOverlay.addEventListener('click', function (event) {
+                if (event.target === historyOverlay) {
+                    historyOverlay.classList.remove('open');
+                }
             });
         })();
     </script>

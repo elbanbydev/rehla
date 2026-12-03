@@ -102,6 +102,12 @@ The modal pre-selects by that rule (most recently updated matching template wins
 
 Set `rihla.phone_attribute` (default `phone`) and `rihla.name_attribute` (default `name`) to match your user model. The placeholder `{name}` inside a template's content is replaced with the user's name when the modal fills the message.
 
+## Follow-up tracking
+
+When several people have follow-up permission, nobody should message the same user twice. So Rihla records every follow-up the moment the admin confirms the WhatsApp modal: who sent it, when, the exact message, and what it was about (the template title is snapshotted, so the record survives template edits and deletions).
+
+The table's **Last follow-up** column sits next to **Last visit**, and each row's **(i)** button opens the full history popup: every message ever sent to that user, newest first. Recording is best-effort and never blocks opening WhatsApp.
+
 ## Housekeeping
 
 When your app deletes a user, drop their journey data too:

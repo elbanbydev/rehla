@@ -7,9 +7,11 @@ namespace Rihla\Http\Controllers;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Rihla\Exceptions\ConfigurationException;
 use Rihla\Models\RihlaActivity;
+use Rihla\Models\RihlaFollowUp;
 use Rihla\Models\RihlaTemplate;
 use Rihla\Services\JourneyRegistry;
 use Rihla\Services\ProgressQuery;
@@ -95,6 +97,17 @@ final class DashboardController
             ->whereIn('trackable_id', $ids)
             ->pluck('last_seen_at', 'trackable_id');
 
+        $lastFollowUps = RihlaFollowUp::query()
+            ->where('trackable_type', $userInstance->getMorphClass())
+            ->whereIn('trackable_id', $ids)
+            ->selectRaw('trackable_id, MAX(created_at) as last_at')
+            ->groupBy('trackable_id')
+            ->get()
+            ->mapWithKeys(static fn (RihlaFollowUp $row): array => [
+                $row->trackable_id => Carbon::parse($row->getAttribute('last_at')),
+            ])
+            ->all();
+
         $suggestions = [];
         $phones = [];
 
@@ -117,6 +130,7 @@ final class DashboardController
             'suggestions' => $suggestions,
             'phones' => $phones,
             'lastSeen' => $lastSeen,
+            'lastFollowUps' => $lastFollowUps,
             'nameAttribute' => $nameAttribute,
             'userColumns' => $userColumns,
         ]);
