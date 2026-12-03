@@ -14,7 +14,7 @@ On top of that table sits a re-engagement flow: a WhatsApp button per user that 
 
 Optionally, Rehla can also send nudges automatically (off by default): rules such as "started a step but not finished for 2 days", consent and STOP handling, quiet hours, cooldowns, a dry run, a panel tab, and Meta WhatsApp Cloud API, generic HTTP or log drivers. See [Automatic WhatsApp sending](#automatic-whatsapp-sending-optional).
 
-> **Status: v0.1.0, EXPERIMENTAL pre-release.** Tested by an automated suite only; not yet run in a production app.
+> **Status: v0.5.0, pre-1.0.** Covered by an automated suite (Pest, PHPStan level 8, Pint, CI on PHP 8.2 to 8.4 with Laravel 11 and 12). The automatic sending layer is tested against faked Meta/HTTP responses only; try it with your own number and the `log` provider first (see the go-live checklist below). Minor releases before 1.0 may change behavior; see the [CHANGELOG](CHANGELOG.md).
 
 ## Requirements
 
