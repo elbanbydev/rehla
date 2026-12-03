@@ -12,6 +12,8 @@ Some sites are not a pile of pages; they are a journey. The user creates an acco
 
 On top of that table sits a re-engagement flow: a WhatsApp button per user that opens a modal (name, number, message) with a ready-made template pre-selected by where the user is stuck — "encourage to continue" when they have a half-finished step, "encourage to start" for the next step they never touched. Confirming opens the WhatsApp chat with the message prefilled, ready to send.
 
+Optionally, Rehla can also send nudges automatically (off by default): rules such as "started a step but not finished for 2 days", consent and STOP handling, quiet hours, cooldowns, a dry run, a panel tab, and Meta WhatsApp Cloud API, generic HTTP or log drivers. See [Automatic WhatsApp sending](#automatic-whatsapp-sending-optional).
+
 > **Status: v0.1.0, EXPERIMENTAL pre-release.** Tested by an automated suite only; not yet run in a production app.
 
 ## Requirements
@@ -178,7 +180,7 @@ In the panel, opted-out users get an "Opted out" mark and the follow-up modal as
 
 ### Rules and the engine
 
-Rules say who gets which message and when. Define them in `rehla.automation.rules` (code, always available) or in the `rehla_automation_rules` table (the panel tab comes in the next release). Both run together.
+Rules say who gets which message and when. Define them in `rehla.automation.rules` (code, always available) or in the `rehla_automation_rules` table (managed in the panel's Automation tab). Both run together.
 
 ```php
 'rules' => [
