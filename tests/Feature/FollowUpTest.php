@@ -153,7 +153,7 @@ it('forgetting a user removes their follow-ups too', function () {
 
 it('warns in the modal when the user was followed up recently', function () {
     $this->allowPanel();
-    $user = $this->makeUser();
+    $user = $this->makeUser(['phone' => '01070645696']);
     RihlaFollowUp::query()->create([
         'trackable_type' => $user->getMorphClass(), 'trackable_id' => $user->id, 'message' => 'x',
     ]);
@@ -163,7 +163,7 @@ it('warns in the modal when the user was followed up recently', function () {
 
 it('does not warn for old follow-ups or when the warning is off', function () {
     $this->allowPanel();
-    $user = $this->makeUser();
+    $user = $this->makeUser(['phone' => '01070645696']);
     RihlaFollowUp::query()->create([
         'trackable_type' => $user->getMorphClass(), 'trackable_id' => $user->id, 'message' => 'x',
     ]);
