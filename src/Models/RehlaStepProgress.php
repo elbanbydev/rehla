@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Rihla\Models;
+namespace Rehla\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
-use Rihla\Enums\StepStatus;
+use Rehla\Enums\StepStatus;
 
 /**
  * @property int $id
@@ -19,9 +19,9 @@ use Rihla\Enums\StepStatus;
  * @property Carbon|null $started_at
  * @property Carbon|null $completed_at
  */
-final class RihlaStepProgress extends Model
+final class RehlaStepProgress extends Model
 {
-    protected $table = 'rihla_step_progress';
+    protected $table = 'rehla_step_progress';
 
     /** @var list<string> */
     protected $fillable = [

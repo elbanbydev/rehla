@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Rihla\Tests;
+namespace Rehla\Tests;
 
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Orchestra\Testbench\TestCase as Orchestra;
-use Rihla\RihlaServiceProvider;
+use Rehla\RehlaServiceProvider;
 
 abstract class TestCase extends Orchestra
 {
     protected function getPackageProviders($app): array
     {
-        return [RihlaServiceProvider::class];
+        return [RehlaServiceProvider::class];
     }
 
     protected function defineEnvironment($app): void
@@ -22,8 +22,8 @@ abstract class TestCase extends Orchestra
         $app['config']->set('database.default', 'testing');
         $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('a', 32)));
         $app['config']->set('auth.providers.users.model', Fixtures\User::class);
-        $app['config']->set('rihla.user_model', Fixtures\User::class);
-        $app['config']->set('rihla.journeys', [
+        $app['config']->set('rehla.user_model', Fixtures\User::class);
+        $app['config']->set('rehla.journeys', [
             'default' => [
                 'label' => 'Main journey',
                 'steps' => [
@@ -40,7 +40,7 @@ abstract class TestCase extends Orchestra
                 ],
             ],
         ]);
-        $app['config']->set('rihla.panel.gate', 'viewRihla');
+        $app['config']->set('rehla.panel.gate', 'viewRehla');
     }
 
     protected function defineDatabaseMigrations(): void
@@ -59,7 +59,7 @@ abstract class TestCase extends Orchestra
      */
     protected function allowPanel(): Fixtures\User
     {
-        Gate::define('viewRihla', static fn ($user = null): bool => $user !== null);
+        Gate::define('viewRehla', static fn ($user = null): bool => $user !== null);
 
         $user = $this->makeUser();
         $this->actingAs($user);

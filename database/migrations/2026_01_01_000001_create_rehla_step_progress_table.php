@@ -10,7 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('rihla_step_progress', function (Blueprint $table): void {
+        Schema::create('rehla_step_progress', function (Blueprint $table): void {
             $table->id();
             $table->string('trackable_type');
             $table->unsignedBigInteger('trackable_id');
@@ -21,13 +21,13 @@ return new class extends Migration
             $table->timestamp('completed_at')->nullable();
             $table->timestamps();
 
-            $table->unique(['trackable_type', 'trackable_id', 'journey', 'step'], 'rihla_progress_unique');
-            $table->index(['journey', 'step'], 'rihla_progress_step_index');
+            $table->unique(['trackable_type', 'trackable_id', 'journey', 'step'], 'rehla_progress_unique');
+            $table->index(['journey', 'step'], 'rehla_progress_step_index');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('rihla_step_progress');
+        Schema::dropIfExists('rehla_step_progress');
     }
 };

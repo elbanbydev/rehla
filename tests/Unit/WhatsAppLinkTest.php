@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Rihla\Services\WhatsAppLink;
+use Rehla\Services\WhatsAppLink;
 
 it('normalises local Egyptian numbers with the default country code', function () {
     expect(WhatsAppLink::normalizeNumber('01070645696', '20'))->toBe('201070645696');

@@ -2,55 +2,55 @@
 
 declare(strict_types=1);
 
-namespace Rihla\Http\Controllers;
+namespace Rehla\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-use Rihla\Enums\TemplateType;
-use Rihla\Models\RihlaTemplate;
-use Rihla\Services\JourneyRegistry;
+use Rehla\Enums\TemplateType;
+use Rehla\Models\RehlaTemplate;
+use Rehla\Services\JourneyRegistry;
 
 final class TemplateController
 {
     public function index(): View
     {
-        return view('rihla::templates.index', [
-            'templates' => RihlaTemplate::query()->orderBy('journey')->orderBy('step')->orderBy('title')->get(),
+        return view('rehla::templates.index', [
+            'templates' => RehlaTemplate::query()->orderBy('journey')->orderBy('step')->orderBy('title')->get(),
         ]);
     }
 
     public function create(): View
     {
-        return view('rihla::templates.create');
+        return view('rehla::templates.create');
     }
 
     public function store(Request $request, JourneyRegistry $journeys): RedirectResponse
     {
-        RihlaTemplate::query()->create($this->validated($request, $journeys));
+        RehlaTemplate::query()->create($this->validated($request, $journeys));
 
-        return redirect()->route('rihla.templates.index');
+        return redirect()->route('rehla.templates.index');
     }
 
-    public function edit(RihlaTemplate $template): View
+    public function edit(RehlaTemplate $template): View
     {
-        return view('rihla::templates.edit', ['template' => $template]);
+        return view('rehla::templates.edit', ['template' => $template]);
     }
 
-    public function update(Request $request, RihlaTemplate $template, JourneyRegistry $journeys): RedirectResponse
+    public function update(Request $request, RehlaTemplate $template, JourneyRegistry $journeys): RedirectResponse
     {
         $template->update($this->validated($request, $journeys));
 
-        return redirect()->route('rihla.templates.index');
+        return redirect()->route('rehla.templates.index');
     }
 
-    public function destroy(RihlaTemplate $template): RedirectResponse
+    public function destroy(RehlaTemplate $template): RedirectResponse
     {
         $template->delete();
 
-        return redirect()->route('rihla.templates.index');
+        return redirect()->route('rehla.templates.index');
     }
 
     /**
@@ -73,16 +73,16 @@ final class TemplateController
         $step = isset($data['step']) && $data['step'] !== '' ? $data['step'] : null;
 
         if ($journey !== null && ! $journeys->exists($journey)) {
-            throw ValidationException::withMessages(['journey' => __('rihla::rihla.validation.unknown_journey')]);
+            throw ValidationException::withMessages(['journey' => __('rehla::rehla.validation.unknown_journey')]);
         }
 
         if ($step !== null) {
             if ($journey === null) {
-                throw ValidationException::withMessages(['step' => __('rihla::rihla.validation.step_needs_journey')]);
+                throw ValidationException::withMessages(['step' => __('rehla::rehla.validation.step_needs_journey')]);
             }
 
             if (! $journeys->hasStep($journey, $step)) {
-                throw ValidationException::withMessages(['step' => __('rihla::rihla.validation.unknown_step')]);
+                throw ValidationException::withMessages(['step' => __('rehla::rehla.validation.unknown_step')]);
             }
         }
 

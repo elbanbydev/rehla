@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', __('rihla::rihla.panel_title'))</title>
+    <title>@yield('title', __('rehla::rehla.panel_title'))</title>
     <style>
         :root { color-scheme: light; }
         * { box-sizing: border-box; }
@@ -58,9 +58,9 @@
 </head>
 <body>
 <header>
-    <strong>{{ __('rihla::rihla.panel_title') }}</strong>
-    <a href="{{ route('rihla.dashboard') }}">{{ __('rihla::rihla.nav_dashboard') }}</a>
-    <a href="{{ route('rihla.templates.index') }}">{{ __('rihla::rihla.nav_templates') }}</a>
+    <strong>{{ __('rehla::rehla.panel_title') }}</strong>
+    <a href="{{ route('rehla.dashboard') }}">{{ __('rehla::rehla.nav_dashboard') }}</a>
+    <a href="{{ route('rehla.templates.index') }}">{{ __('rehla::rehla.nav_templates') }}</a>
 </header>
 <main>
     @yield('content')

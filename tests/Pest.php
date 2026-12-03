@@ -2,6 +2,6 @@
 
 declare(strict_types=1);
 
-use Rihla\Tests\TestCase;
+use Rehla\Tests\TestCase;
 
 uses(TestCase::class)->in('Feature', 'Unit');

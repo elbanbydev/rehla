@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Rihla\Console;
+namespace Rehla\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
-use Rihla\Enums\StepStatus;
-use Rihla\Models\RihlaStepProgress;
-use Rihla\Services\JourneyRegistry;
+use Rehla\Enums\StepStatus;
+use Rehla\Models\RehlaStepProgress;
+use Rehla\Services\JourneyRegistry;
 
 final class ReportCommand extends Command
 {
     /** @var string */
-    protected $signature = 'rihla:report {journey? : Limit the report to one journey key}';
+    protected $signature = 'rehla:report {journey? : Limit the report to one journey key}';
 
     /** @var string */
     protected $description = 'Show how many users completed, started or never started each journey step.';
@@ -32,7 +32,7 @@ final class ReportCommand extends Command
         }
 
         /** @var class-string<Model> $userModel */
-        $userModel = (string) config('rihla.user_model', 'App\\Models\\User');
+        $userModel = (string) config('rehla.user_model', 'App\\Models\\User');
         $totalUsers = class_exists($userModel) && is_subclass_of($userModel, Model::class)
             ? (int) $userModel::query()->count()
             : 0;
@@ -40,7 +40,7 @@ final class ReportCommand extends Command
         foreach ($keys as $journey) {
             $this->info($journeys->label($journey)." ({$journey}) — {$totalUsers} users");
 
-            $rows = RihlaStepProgress::query()
+            $rows = RehlaStepProgress::query()
                 ->where('journey', $journey)
                 ->get(['step', 'status', 'trackable_type', 'trackable_id']);
 

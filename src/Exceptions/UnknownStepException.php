@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Rihla\Exceptions;
+namespace Rehla\Exceptions;
 
-final class UnknownStepException extends RihlaException
+final class UnknownStepException extends RehlaException
 {
     public static function named(string $journey, string $step): self
     {
