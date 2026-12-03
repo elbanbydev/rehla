@@ -6,6 +6,7 @@ namespace Rehla\Http\Middleware;
 
 use Closure;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Rehla\Services\ProgressTracker;
 use Symfony\Component\HttpFoundation\Response;
@@ -33,7 +34,13 @@ final class RecordActivity
 
         if ($user instanceof Model) {
             $throttle = (int) config('rehla.activity.throttle_seconds', 300);
-            $this->tracker->touch($user, $throttle);
+            try {
+                $this->tracker->touch($user, $throttle);
+            } catch (QueryException $e) {
+                // Tracking must never break the host app's request (for
+                // example before the Rehla tables exist). Log and carry on.
+                report($e);
+            }
         }
 
         return $response;

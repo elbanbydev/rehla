@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 use Rehla\Exceptions\ConfigurationException;
 use Rehla\Models\RehlaActivity;
@@ -26,6 +27,8 @@ final class DashboardController
         ProgressQuery $progress,
         TemplateSuggester $suggester,
     ): View {
+        abort_unless(Schema::hasTable('rehla_step_progress'), 503, __('rehla::rehla.missing_tables'));
+
         $validated = $request->validate([
             'journey' => ['nullable', 'string', 'max:100'],
             'absent_days' => ['nullable', 'integer', 'min:0', 'max:3650'],
@@ -132,6 +135,7 @@ final class DashboardController
             'phones' => $phones,
             'lastSeen' => $lastSeen,
             'lastFollowUps' => $lastFollowUps,
+            'confirmSent' => (bool) config('rehla.follow_up.confirm_sent', true),
             'warnWithinHours' => max(0, (int) config('rehla.follow_up.warn_within_hours', 24)),
             'nameAttribute' => $nameAttribute,
             'userColumns' => $userColumns,

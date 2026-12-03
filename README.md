@@ -23,9 +23,12 @@ On top of that table sits a re-engagement flow: a WhatsApp button per user that 
 
 ```bash
 composer require elbanbydev/rehla
-php artisan vendor:publish --tag=rehla-config
-php artisan migrate
+php artisan rehla:install
 ```
+
+`rehla:install` publishes `config/rehla.php` (if missing) and creates the Rehla tables. Run it again any time; it only applies what is pending.
+
+Rehla registers its migrations itself, so no `vendor:publish` is needed for them: your normal deploy step `php artisan migrate` picks them up too. Composer cannot run migrations on `composer require` (Laravel packages have no install hook, and running database changes from a Composer script would be unsafe), so one of those two commands has to run once. If the tables are missing, the panel answers with a clear message and the tracking middleware stays quiet instead of breaking your site.
 
 ## Define your journey
 
@@ -106,7 +109,7 @@ Set `rehla.phone_attribute` (default `phone`) and `rehla.name_attribute` (defaul
 
 When several people have follow-up permission, nobody should message the same user twice. So Rehla records every follow-up the moment the admin confirms the WhatsApp modal: who sent it, when, the exact message, and what it was about (the template title is snapshotted, so the record survives template edits and deletions).
 
-The table's **Last follow-up** column sits next to **Last visit**, and each row's **(i)** button opens the full history popup: every message ever sent to that user, newest first. Recording is best-effort and never blocks opening WhatsApp.
+The table's **Last follow-up** column sits next to **Last visit**, and each row's **(i)** button opens the full history popup: every message ever sent to that user, newest first. Recording is best-effort and never blocks opening WhatsApp. Set `rehla.follow_up.confirm_sent` to `false` to skip the confirm step: opening WhatsApp then records the follow-up as sent right away.
 
 Opening WhatsApp is not the same as sending. The record starts as unconfirmed; after the admin comes back, the modal asks "Did you actually send it?" (with a chance to fix the text). Only confirmed sends count as the last follow-up and trigger the "followed up recently" warning. Abandoned drafts stay in the history labelled "Not sent".
 

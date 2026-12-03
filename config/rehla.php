@@ -68,10 +68,15 @@ return [
     /*
     | Follow-up guard. If the user was followed up within this many hours,
     | the WhatsApp modal shows a warning (it never blocks sending).
-    | Set 0 to turn the warning off.
+    | Set 0 to turn the warning off. `confirm_sent` is explained below.
     */
     'follow_up' => [
         'warn_within_hours' => 24,
+
+        // true: after opening WhatsApp the modal asks "did you actually send
+        // it?" and only confirmed sends count as the last follow-up.
+        // false: opening WhatsApp records the follow-up as sent right away.
+        'confirm_sent' => true,
     ],
 
     /*

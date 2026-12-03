@@ -19,6 +19,7 @@ return [
     'last_visit' => 'Last visit',
     'last_followup' => 'Last follow-up',
     'never_followup' => 'Never',
+    'missing_tables' => 'Rehla tables are missing. Run: php artisan rehla:install',
     'confirm' => [
         'question' => 'Did you actually send it in WhatsApp?',
         'actual_text' => 'The text you actually sent',
