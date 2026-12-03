@@ -61,6 +61,9 @@
     <strong>{{ __('rehla::rehla.panel_title') }}</strong>
     <a href="{{ route('rehla.dashboard') }}">{{ __('rehla::rehla.nav_dashboard') }}</a>
     <a href="{{ route('rehla.templates.index') }}">{{ __('rehla::rehla.nav_templates') }}</a>
+    @if(config('rehla.panel.automation_tab', true))
+        <a href="{{ route('rehla.automation.index') }}">{{ __('rehla::rehla.nav_automation') }}</a>
+    @endif
 </header>
 <main>
     @yield('content')
