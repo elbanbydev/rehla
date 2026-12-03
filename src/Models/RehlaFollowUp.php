@@ -24,6 +24,17 @@ use Illuminate\Support\Carbon;
  * @property string $message
  * @property string $channel
  * @property string $status
+ * @property string $source
+ * @property int|null $rule_id
+ * @property string|null $provider
+ * @property string|null $provider_message_id
+ * @property string|null $delivery_status
+ * @property string|null $error_code
+ * @property string|null $error_message
+ * @property int $attempts
+ * @property string|null $skip_reason
+ * @property array<string, mixed>|null $payload
+ * @property string|null $idempotency_key
  * @property Carbon|null $sent_at
  * @property Carbon $created_at
  */
@@ -46,6 +57,17 @@ final class RehlaFollowUp extends Model
         'channel',
         'status',
         'sent_at',
+        'source',
+        'rule_id',
+        'provider',
+        'provider_message_id',
+        'delivery_status',
+        'error_code',
+        'error_message',
+        'attempts',
+        'skip_reason',
+        'payload',
+        'idempotency_key',
     ];
 
     public const STATUS_OPENED = 'opened';
@@ -54,10 +76,23 @@ final class RehlaFollowUp extends Model
 
     public const STATUS_NOT_SENT = 'not_sent';
 
+    /** Automatic sends: waiting in the queue, refused for good, or a dry run. */
+    public const STATUS_QUEUED = 'queued';
+
+    public const STATUS_FAILED = 'failed';
+
+    public const STATUS_SIMULATED = 'simulated';
+
+    public const STATUS_CANCELLED = 'cancelled';
+
+    public const SOURCE_MANUAL = 'manual';
+
+    public const SOURCE_AUTOMATION = 'automation';
+
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['sent_at' => 'datetime'];
+        return ['sent_at' => 'datetime', 'payload' => 'array'];
     }
 
     /** @return MorphTo<Model, $this> */

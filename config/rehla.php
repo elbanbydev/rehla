@@ -80,6 +80,59 @@ return [
     ],
 
     /*
+    | Automatic WhatsApp sending. Off by default. Everything here is code
+    | level and mandatory: credentials and numbers come from env or this file.
+    | Showing any of it in the panel is optional and up to you.
+    |
+    | provider: the name of an entry in `providers` below.
+    | "log" is a dry run: it logs the message and sends nothing.
+    | Meta only accepts free text inside the 24-hour customer service
+    | window, so automatic nudges need an approved template.
+    */
+    'automation' => [
+        'enabled' => (bool) env('REHLA_AUTOMATION_ENABLED', false),
+        'provider' => env('REHLA_AUTOMATION_PROVIDER', 'log'),
+
+        'providers' => [
+            'log' => ['driver' => 'log', 'channel' => null],
+
+            'meta' => [
+                'driver' => 'meta',
+                'phone_number_id' => env('REHLA_META_PHONE_NUMBER_ID'),
+                'access_token' => env('REHLA_META_ACCESS_TOKEN'),
+                'api_version' => env('REHLA_META_API_VERSION', 'v21.0'),
+                'language' => env('REHLA_META_TEMPLATE_LANGUAGE', 'ar'),
+                'timeout' => 15,
+            ],
+
+            // Any service that takes an HTTP request. Body values may use
+            // {phone} {message} {template} {language} {idempotency_key};
+            // a value of exactly {params} becomes the template parameter list.
+            'http' => [
+                'driver' => 'http',
+                'url' => env('REHLA_HTTP_URL'),
+                'method' => 'POST',
+                'headers' => [],
+                'body' => ['to' => '{phone}', 'text' => '{message}'],
+                'message_id_path' => 'id',
+                'timeout' => 15,
+                'allow_insecure' => false,
+                'block_private_hosts' => true,
+            ],
+        ],
+
+        // Where queued sends run. null = the app defaults.
+        'queue' => ['connection' => null, 'name' => null],
+
+        // Retries for temporary failures (timeouts, 429, 5xx). One entry
+        // per retry, in seconds: 60 = a minute, 3600 = an hour.
+        'retry' => [
+            'max_attempts' => 3,
+            'backoff_seconds' => [60, 300, 900],
+        ],
+    ],
+
+    /*
     | WhatsApp deep links. wa.me wants digits only, international format
     | without "+". Local numbers (leading 0) get the country code.
     */

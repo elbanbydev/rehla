@@ -170,7 +170,7 @@
             var confirmSent = @json($confirmSent);
             var confirmUrl = @json(route('rehla.follow-ups.confirm', ['id' => '__ID__']));
             var csrfToken = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
-@php($rehlaJsLabels = ['by' => __('rehla::rehla.history.by'), 'about' => __('rehla::rehla.history.about'), 'empty' => __('rehla::rehla.history.empty'), 'loading' => __('rehla::rehla.history.loading'), 'recent' => __('rehla::rehla.modal.recent_warning'), 'status' => ['sent' => __('rehla::rehla.history.status.sent'), 'opened' => __('rehla::rehla.history.status.opened'), 'not_sent' => __('rehla::rehla.history.status.not_sent')]])
+@php($rehlaJsLabels = ['by' => __('rehla::rehla.history.by'), 'about' => __('rehla::rehla.history.about'), 'empty' => __('rehla::rehla.history.empty'), 'loading' => __('rehla::rehla.history.loading'), 'recent' => __('rehla::rehla.modal.recent_warning'), 'automatic' => __('rehla::rehla.history.automatic'), 'status' => ['sent' => __('rehla::rehla.history.status.sent'), 'opened' => __('rehla::rehla.history.status.opened'), 'not_sent' => __('rehla::rehla.history.status.not_sent'), 'queued' => __('rehla::rehla.history.status.queued'), 'failed' => __('rehla::rehla.history.status.failed'), 'simulated' => __('rehla::rehla.history.status.simulated'), 'cancelled' => __('rehla::rehla.history.status.cancelled')]])
             var labels = @json($rehlaJsLabels);
 
             function fillSelect(selectedId) {
@@ -326,6 +326,9 @@
                     meta.className = 'followup-meta';
                     meta.dir = 'auto';
                     var bits = [item.ago, labels.status[item.status] || item.status];
+                    if (item.source === 'automation') {
+                        bits.push(labels.automatic);
+                    }
                     if (item.sender_name) {
                         bits.push(labels.by + ' ' + item.sender_name);
                     }
