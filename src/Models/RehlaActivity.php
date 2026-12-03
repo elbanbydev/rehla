@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Rihla\Models;
+namespace Rehla\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -14,9 +14,9 @@ use Illuminate\Support\Carbon;
  * @property int $trackable_id
  * @property Carbon $last_seen_at
  */
-final class RihlaActivity extends Model
+final class RehlaActivity extends Model
 {
-    protected $table = 'rihla_activity';
+    protected $table = 'rehla_activity';
 
     /** @var list<string> */
     protected $fillable = [

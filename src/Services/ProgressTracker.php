@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Rihla\Services;
+namespace Rehla\Services;
 
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
-use Rihla\Enums\StepStatus;
-use Rihla\Events\StepCompleted;
-use Rihla\Events\StepStarted;
-use Rihla\Models\RihlaActivity;
-use Rihla\Models\RihlaFollowUp;
-use Rihla\Models\RihlaStepProgress;
+use Rehla\Enums\StepStatus;
+use Rehla\Events\StepCompleted;
+use Rehla\Events\StepStarted;
+use Rehla\Models\RehlaActivity;
+use Rehla\Models\RehlaFollowUp;
+use Rehla\Models\RehlaStepProgress;
 
 /**
  * Writes journey state. All transitions are idempotent and safe under
@@ -28,7 +28,7 @@ final class ProgressTracker
         private readonly Dispatcher $events,
     ) {}
 
-    public function start(Model $user, string $journey, string $step): RihlaStepProgress
+    public function start(Model $user, string $journey, string $step): RehlaStepProgress
     {
         $this->journeys->stepLabel($journey, $step);
 
@@ -39,7 +39,7 @@ final class ProgressTracker
         }
 
         try {
-            $progress = RihlaStepProgress::query()->create([
+            $progress = RehlaStepProgress::query()->create([
                 ...$this->identity($user),
                 'journey' => $journey,
                 'step' => $step,
@@ -63,7 +63,7 @@ final class ProgressTracker
         return $progress;
     }
 
-    public function complete(Model $user, string $journey, string $step): RihlaStepProgress
+    public function complete(Model $user, string $journey, string $step): RehlaStepProgress
     {
         $this->journeys->stepLabel($journey, $step);
 
@@ -82,7 +82,7 @@ final class ProgressTracker
 
         // The step was never started: jump straight to completed.
         try {
-            $progress = RihlaStepProgress::query()->create([
+            $progress = RehlaStepProgress::query()->create([
                 ...$this->identity($user),
                 'journey' => $journey,
                 'step' => $step,
@@ -125,7 +125,7 @@ final class ProgressTracker
             $this->journeys->stepLabel($journey, $step);
         }
 
-        return RihlaStepProgress::query()
+        return RehlaStepProgress::query()
             ->whereMorphedTo('trackable', $user)
             ->where('journey', $journey)
             ->when($step !== null, static fn ($query) => $query->where('step', $step))
@@ -138,9 +138,9 @@ final class ProgressTracker
      */
     public function forget(Model $user): void
     {
-        RihlaStepProgress::query()->whereMorphedTo('trackable', $user)->delete();
-        RihlaActivity::query()->whereMorphedTo('trackable', $user)->delete();
-        RihlaFollowUp::query()->whereMorphedTo('trackable', $user)->delete();
+        RehlaStepProgress::query()->whereMorphedTo('trackable', $user)->delete();
+        RehlaActivity::query()->whereMorphedTo('trackable', $user)->delete();
+        RehlaFollowUp::query()->whereMorphedTo('trackable', $user)->delete();
     }
 
     /**
@@ -151,13 +151,13 @@ final class ProgressTracker
     {
         $now = now();
 
-        $activity = RihlaActivity::query()
+        $activity = RehlaActivity::query()
             ->whereMorphedTo('trackable', $user)
             ->first();
 
         if ($activity === null) {
             try {
-                RihlaActivity::query()->create([
+                RehlaActivity::query()->create([
                     ...$this->identity($user),
                     'last_seen_at' => $now,
                 ]);
@@ -184,7 +184,7 @@ final class ProgressTracker
     {
         $now = now();
 
-        return RihlaStepProgress::query()
+        return RehlaStepProgress::query()
             ->where($this->identity($user))
             ->where('journey', $journey)
             ->where('step', $step)
@@ -205,16 +205,16 @@ final class ProgressTracker
         ];
     }
 
-    private function existing(Model $user, string $journey, string $step): RihlaStepProgress
+    private function existing(Model $user, string $journey, string $step): RehlaStepProgress
     {
-        /** @var RihlaStepProgress */
+        /** @var RehlaStepProgress */
         return $this->findExisting($user, $journey, $step) ?? throw new \LogicException('Progress row must exist after a won transition.');
     }
 
-    private function findExisting(Model $user, string $journey, string $step): ?RihlaStepProgress
+    private function findExisting(Model $user, string $journey, string $step): ?RehlaStepProgress
     {
-        /** @var RihlaStepProgress|null */
-        return RihlaStepProgress::query()
+        /** @var RehlaStepProgress|null */
+        return RehlaStepProgress::query()
             ->where($this->identity($user))
             ->where('journey', $journey)
             ->where('step', $step)

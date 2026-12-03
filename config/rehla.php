@@ -5,10 +5,10 @@ declare(strict_types=1);
 return [
 
     /*
-    | The Eloquent model that moves through the journey. Rihla never
+    | The Eloquent model that moves through the journey. Rehla never
     | migrates this model's table; it keeps its own tables instead.
     */
-    'user_model' => env('RIHLA_USER_MODEL', 'App\\Models\\User'),
+    'user_model' => env('REHLA_USER_MODEL', 'App\\Models\\User'),
 
     /*
     | Attributes used in the panel: the display name and the WhatsApp
@@ -44,7 +44,7 @@ return [
     ],
 
     /*
-    | Last-visit tracking. Add the `rihla.activity` middleware alias to
+    | Last-visit tracking. Add the `rehla.activity` middleware alias to
     | your web (and/or api) middleware group. Writes are throttled so a
     | busy user costs at most one write per throttle window.
     */
@@ -56,13 +56,13 @@ return [
     /*
     | The admin panel. It stays closed (403) until you name a Gate
     | ability in `panel.gate` and define it in your AuthServiceProvider:
-    | Gate::define('viewRihla', fn (User $user) => $user->isAdmin());
+    | Gate::define('viewRehla', fn (User $user) => $user->isAdmin());
     */
     'panel' => [
         'enabled' => true,
-        'path' => 'rihla',
+        'path' => 'rehla',
         'middleware' => ['web'],
-        'gate' => 'viewRihla',
+        'gate' => 'viewRehla',
     ],
 
     /*
@@ -79,7 +79,7 @@ return [
     | without "+". Local numbers (leading 0) get the country code.
     */
     'whatsapp' => [
-        'default_country_code' => env('RIHLA_WHATSAPP_COUNTRY_CODE', '20'),
+        'default_country_code' => env('REHLA_WHATSAPP_COUNTRY_CODE', '20'),
     ],
 
 ];

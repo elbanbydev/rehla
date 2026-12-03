@@ -3,58 +3,58 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
-use Rihla\Models\RihlaActivity;
+use Rehla\Models\RehlaActivity;
 
 beforeEach(function () {
-    Route::middleware(['web', 'rihla.activity'])->get('/rihla-test-page', fn () => 'ok');
+    Route::middleware(['web', 'rehla.activity'])->get('/rehla-test-page', fn () => 'ok');
 });
 
 it('records a visit for an authenticated user', function () {
     $user = $this->makeUser();
 
-    $this->actingAs($user)->get('/rihla-test-page')->assertOk();
+    $this->actingAs($user)->get('/rehla-test-page')->assertOk();
 
-    $activity = RihlaActivity::query()->sole();
+    $activity = RehlaActivity::query()->sole();
     expect($activity->trackable_id)->toBe($user->id)
         ->and($activity->last_seen_at->diffInSeconds(now()))->toBeLessThan(5);
 });
 
 it('records nothing for guests', function () {
-    $this->get('/rihla-test-page')->assertOk();
+    $this->get('/rehla-test-page')->assertOk();
 
-    expect(RihlaActivity::query()->count())->toBe(0);
+    expect(RehlaActivity::query()->count())->toBe(0);
 });
 
 it('throttles writes inside the throttle window', function () {
     $user = $this->makeUser();
 
-    $this->actingAs($user)->get('/rihla-test-page');
-    $first = RihlaActivity::query()->sole()->last_seen_at->copy();
+    $this->actingAs($user)->get('/rehla-test-page');
+    $first = RehlaActivity::query()->sole()->last_seen_at->copy();
 
     $this->travel(2)->minutes();
-    $this->actingAs($user)->get('/rihla-test-page');
+    $this->actingAs($user)->get('/rehla-test-page');
 
-    expect(RihlaActivity::query()->count())->toBe(1)
-        ->and(RihlaActivity::query()->sole()->last_seen_at->toDateTimeString())
+    expect(RehlaActivity::query()->count())->toBe(1)
+        ->and(RehlaActivity::query()->sole()->last_seen_at->toDateTimeString())
         ->toBe($first->toDateTimeString());
 });
 
 it('refreshes the visit after the throttle window', function () {
     $user = $this->makeUser();
 
-    $this->actingAs($user)->get('/rihla-test-page');
-    $first = RihlaActivity::query()->sole()->last_seen_at->copy();
+    $this->actingAs($user)->get('/rehla-test-page');
+    $first = RehlaActivity::query()->sole()->last_seen_at->copy();
 
     $this->travel(10)->minutes();
-    $this->actingAs($user)->get('/rihla-test-page');
+    $this->actingAs($user)->get('/rehla-test-page');
 
-    expect(RihlaActivity::query()->sole()->last_seen_at->gt($first))->toBeTrue();
+    expect(RehlaActivity::query()->sole()->last_seen_at->gt($first))->toBeTrue();
 });
 
 it('does nothing when activity tracking is disabled', function () {
-    config()->set('rihla.activity.enabled', false);
+    config()->set('rehla.activity.enabled', false);
 
-    $this->actingAs($this->makeUser())->get('/rihla-test-page')->assertOk();
+    $this->actingAs($this->makeUser())->get('/rehla-test-page')->assertOk();
 
-    expect(RihlaActivity::query()->count())->toBe(0);
+    expect(RehlaActivity::query()->count())->toBe(0);
 });

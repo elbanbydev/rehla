@@ -66,7 +66,7 @@ return [
         'encourage_start' => 'تشجيع على بدء الخطوة',
     ],
     'validation' => [
-        'unknown_journey' => 'هذه الرحلة غير معرّفة في إعدادات rihla.journeys.',
+        'unknown_journey' => 'هذه الرحلة غير معرّفة في إعدادات rehla.journeys.',
         'unknown_user' => 'هذا المستخدم غير موجود.',
         'unknown_step' => 'هذه الخطوة غير معرّفة في الرحلة المختارة.',
         'step_needs_journey' => 'اختر الرحلة عند ربط القالب بخطوة.',

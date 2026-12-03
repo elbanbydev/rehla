@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
-use Rihla\Http\Controllers\DashboardController;
-use Rihla\Http\Controllers\FollowUpController;
-use Rihla\Http\Controllers\TemplateController;
+use Rehla\Http\Controllers\DashboardController;
+use Rehla\Http\Controllers\FollowUpController;
+use Rehla\Http\Controllers\TemplateController;
 
 Route::get('/', DashboardController::class)->name('dashboard');
 Route::post('/follow-ups', [FollowUpController::class, 'store'])->name('follow-ups.store');

@@ -10,7 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('rihla_follow_ups', function (Blueprint $table): void {
+        Schema::create('rehla_follow_ups', function (Blueprint $table): void {
             $table->id();
             $table->string('trackable_type');
             $table->unsignedBigInteger('trackable_id');
@@ -25,12 +25,12 @@ return new class extends Migration
             $table->string('channel', 24)->default('whatsapp');
             $table->timestamps();
 
-            $table->index(['trackable_type', 'trackable_id', 'created_at'], 'rihla_followups_user_index');
+            $table->index(['trackable_type', 'trackable_id', 'created_at'], 'rehla_followups_user_index');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('rihla_follow_ups');
+        Schema::dropIfExists('rehla_follow_ups');
     }
 };

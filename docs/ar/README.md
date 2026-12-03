@@ -1,4 +1,4 @@
-# رحلة (Rihla)
+# رحلة (Rehla)
 
 اعرف كل مستخدم واقف فين في رحلة موقعك، ورجّع اللي وقف في النص.
 
@@ -22,14 +22,14 @@
 ## التثبيت
 
 ```bash
-composer require elbanbydev/rihla
-php artisan vendor:publish --tag=rihla-config
+composer require elbanbydev/rehla
+php artisan vendor:publish --tag=rehla-config
 php artisan migrate
 ```
 
 ## عرّف الرحلة بتاعتك
 
-في `config/rihla.php`:
+في `config/rehla.php`:
 
 ```php
 'journeys' => [
@@ -49,20 +49,20 @@ php artisan migrate
 ## تتبّع التقدم
 
 ```php
-use Rihla\Facades\Rihla;
+use Rehla\Facades\Rehla;
 
-Rihla::start($user, 'profile');       // المستخدم بدأ الخطوة
-Rihla::complete($user, 'profile');    // المستخدم خلّصها
-Rihla::reset($user, step: 'profile'); // انسَ خطوة واحدة
-Rihla::reset($user);                   // انسَ الرحلة كلها
+Rehla::start($user, 'profile');       // المستخدم بدأ الخطوة
+Rehla::complete($user, 'profile');    // المستخدم خلّصها
+Rehla::reset($user, step: 'profile'); // انسَ خطوة واحدة
+Rehla::reset($user);                   // انسَ الرحلة كلها
 
-$summary = Rihla::progress($user);
+$summary = Rehla::progress($user);
 $summary->completedSteps;   // ['account']
 $summary->startedSteps;     // ['profile']
 $summary->notStartedSteps;  // ['first-order']
 ```
 
-كل التحولات idempotent: بدء خطوة مبدوءة (أو إكمال مكتملة) مبيغيرش حاجة ومبيطلعش حدث. إكمال خطوة مابدأتش بيسجّل التاريخين. الحدثان `Rihla\Events\StepStarted` و`Rihla\Events\StepCompleted` بيطلعوا عند التحول الحقيقي بس.
+كل التحولات idempotent: بدء خطوة مبدوءة (أو إكمال مكتملة) مبيغيرش حاجة ومبيطلعش حدث. إكمال خطوة مابدأتش بيسجّل التاريخين. الحدثان `Rehla\Events\StepStarted` و`Rehla\Events\StepCompleted` بيطلعوا عند التحول الحقيقي بس.
 
 ## تتبّع آخر زيارة
 
@@ -70,37 +70,37 @@ $summary->notStartedSteps;  // ['first-order']
 
 ```php
 ->withMiddleware(function (Middleware $middleware) {
-    $middleware->appendToGroup('web', [\Rihla\Http\Middleware\RecordActivity::class]);
+    $middleware->appendToGroup('web', [\Rehla\Http\Middleware\RecordActivity::class]);
 })
 ```
 
-أو بالاسم المختصر `rihla.activity`. أي طلب من مستخدم مسجّل بيحدّث `last_seen_at`، مع خنق (throttle) من `rihla.activity.throttle_seconds` (افتراضياً 300) عشان الجلسة النشيطة متكلفش أكتر من كتابة واحدة في الفترة. الزوار غير المسجلين مبيتتبعوش.
+أو بالاسم المختصر `rehla.activity`. أي طلب من مستخدم مسجّل بيحدّث `last_seen_at`، مع خنق (throttle) من `rehla.activity.throttle_seconds` (افتراضياً 300) عشان الجلسة النشيطة متكلفش أكتر من كتابة واحدة في الفترة. الزوار غير المسجلين مبيتتبعوش.
 
 ## افتح اللوحة
 
-اللوحة مقفولة لحد ما تسمّي صلاحية Gate في `rihla.panel.gate` (الافتراضي `viewRihla`) وتعرّفها:
+اللوحة مقفولة لحد ما تسمّي صلاحية Gate في `rehla.panel.gate` (الافتراضي `viewRehla`) وتعرّفها:
 
 ```php
-Gate::define('viewRihla', fn (User $user) => $user->isAdmin());
+Gate::define('viewRehla', fn (User $user) => $user->isAdmin());
 ```
 
-وبعدين افتح `/rihla` (المسار قابل للتغيير). الجدول بيعرض لكل مستخدم: الاسم، وأعمدة تانية تختارها (`rihla.user_columns` زي الإيميل والدور)، والأعمدة الثلاثة بتاعة الرحلة كشارات ملونة. الفلتر فوق الجدول معناه «لم يزر الموقع منذ N يوم»:
+وبعدين افتح `/rehla` (المسار قابل للتغيير). الجدول بيعرض لكل مستخدم: الاسم، وأعمدة تانية تختارها (`rehla.user_columns` زي الإيميل والدور)، والأعمدة الثلاثة بتاعة الرحلة كشارات ملونة. الفلتر فوق الجدول معناه «لم يزر الموقع منذ N يوم»:
 
 - **صفر** بيعرض الكل، حتى لواحد سجّل من ثواني.
 - **N** بيعرض بس اللي مفيش ليهم زيارة مسجلة في آخر N يوم. اللي ماعملوش أي زيارة بيتحسب من تاريخ التسجيل.
 
 ## إعادة التواصل عبر واتساب
 
-كل صف ليه رقم بياخد زرار واتساب. النافذة بتعرض اسم المستخدم، الرقم (بيتحوّل لصيغة wa.me: الرقم المحلي `0107…` بيبقى `20107…` عن طريق `rihla.whatsapp.default_country_code`)، وقائمة القوالب، ونص الرسالة. التأكيد بيفتح `https://wa.me/<الرقم>?text=<الرسالة>` في تاب جديد — مفيش رسالة بتتبعت غير لما إنسان يدوس إرسال جوه واتساب نفسه.
+كل صف ليه رقم بياخد زرار واتساب. النافذة بتعرض اسم المستخدم، الرقم (بيتحوّل لصيغة wa.me: الرقم المحلي `0107…` بيبقى `20107…` عن طريق `rehla.whatsapp.default_country_code`)، وقائمة القوالب، ونص الرسالة. التأكيد بيفتح `https://wa.me/<الرقم>?text=<الرسالة>` في تاب جديد — مفيش رسالة بتتبعت غير لما إنسان يدوس إرسال جوه واتساب نفسه.
 
-القوالب بتتدار من `/rihla/templates`: عنوان + محتوى، وربط اختياري بخطوة معينة في رحلة معينة، وواحد من نوعين:
+القوالب بتتدار من `/rehla/templates`: عنوان + محتوى، وربط اختياري بخطوة معينة في رحلة معينة، وواحد من نوعين:
 
 - **تشجيع على إكمال الخطوة** — بيتختار تلقائياً لما يكون المستخدم بدأ الخطوة دي وماكملهاش.
 - **تشجيع على بدء الخطوة** — بيتختار لأول خطوة مابدأهاش، لما المستخدم ماعندوش خطوة في النص.
 
 النافذة بتختار بالقاعدة دي (أحدث قالب مطابق بيكسب) والأدمن يقدر يختار قالب تاني أو يعدّل النص قبل ما يفتح واتساب. القوالب العامة (غير المرتبطة بخطوة) مبتتختارش تلقائياً أبداً.
 
-ظبط `rihla.phone_attribute` (افتراضياً `phone`) و`rihla.name_attribute` (افتراضياً `name`) على موديل المستخدم بتاعك. ولو كتبت `{name}` جوه نص القالب، بتتبدل باسم المستخدم لما النافذة تملأ الرسالة.
+ظبط `rehla.phone_attribute` (افتراضياً `phone`) و`rehla.name_attribute` (افتراضياً `name`) على موديل المستخدم بتاعك. ولو كتبت `{name}` جوه نص القالب، بتتبدل باسم المستخدم لما النافذة تملأ الرسالة.
 
 ## تتبّع المتابعة
 
@@ -113,14 +113,14 @@ Gate::define('viewRihla', fn (User $user) => $user->isAdmin());
 لما التطبيق يمسح مستخدم، امسح بيانات رحلته كمان:
 
 ```php
-Rihla::forget($user);   // بيمسح سجلات التقدم وآخر زيارة
+Rehla::forget($user);   // بيمسح سجلات التقدم وآخر زيارة
 ```
 
 ## تقرير Artisan
 
 ```bash
-php artisan rihla:report            # كل الرحلات
-php artisan rihla:report onboarding # رحلة واحدة
+php artisan rehla:report            # كل الرحلات
+php artisan rehla:report onboarding # رحلة واحدة
 ```
 
 بيطبع لكل خطوة: كام مستخدم خلّصها، وكام بدأها وماكملهاش، وكام مابدأهاش أصلاً.

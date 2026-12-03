@@ -10,7 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('rihla_templates', function (Blueprint $table): void {
+        Schema::create('rehla_templates', function (Blueprint $table): void {
             $table->id();
             $table->string('title');
             $table->text('content');
@@ -19,12 +19,12 @@ return new class extends Migration
             $table->string('type', 24);
             $table->timestamps();
 
-            $table->index(['journey', 'step', 'type'], 'rihla_templates_lookup');
+            $table->index(['journey', 'step', 'type'], 'rehla_templates_lookup');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('rihla_templates');
+        Schema::dropIfExists('rehla_templates');
     }
 };

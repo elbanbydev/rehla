@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Rihla\Tests\Fixtures;
+namespace Rehla\Tests\Fixtures;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Rihla\Enums;
+namespace Rehla\Enums;
 
 enum TemplateType: string
 {
@@ -12,8 +12,8 @@ enum TemplateType: string
     public function label(): string
     {
         return match ($this) {
-            self::EncourageContinue => __('rihla::rihla.types.encourage_continue'),
-            self::EncourageStart => __('rihla::rihla.types.encourage_start'),
+            self::EncourageContinue => __('rehla::rehla.types.encourage_continue'),
+            self::EncourageStart => __('rehla::rehla.types.encourage_start'),
         };
     }
 
