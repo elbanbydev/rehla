@@ -150,3 +150,28 @@ it('forgetting a user removes their follow-ups too', function () {
 
     expect(RihlaFollowUp::query()->count())->toBe(0);
 });
+
+it('warns in the modal when the user was followed up recently', function () {
+    $this->allowPanel();
+    $user = $this->makeUser();
+    RihlaFollowUp::query()->create([
+        'trackable_type' => $user->getMorphClass(), 'trackable_id' => $user->id, 'message' => 'x',
+    ]);
+
+    $this->get('/rihla')->assertOk()->assertSee('data-recent-followup="', false);
+});
+
+it('does not warn for old follow-ups or when the warning is off', function () {
+    $this->allowPanel();
+    $user = $this->makeUser();
+    RihlaFollowUp::query()->create([
+        'trackable_type' => $user->getMorphClass(), 'trackable_id' => $user->id, 'message' => 'x',
+    ]);
+
+    config()->set('rihla.follow_up.warn_within_hours', 0);
+    $this->get('/rihla')->assertOk()->assertDontSee('data-recent-followup="', false);
+
+    config()->set('rihla.follow_up.warn_within_hours', 24);
+    $this->travel(2)->days();
+    $this->get('/rihla')->assertOk()->assertDontSee('data-recent-followup="', false);
+});

@@ -66,6 +66,15 @@ return [
     ],
 
     /*
+    | Follow-up guard. If the user was followed up within this many hours,
+    | the WhatsApp modal shows a warning (it never blocks sending).
+    | Set 0 to turn the warning off.
+    */
+    'follow_up' => [
+        'warn_within_hours' => 24,
+    ],
+
+    /*
     | WhatsApp deep links. wa.me wants digits only, international format
     | without "+". Local numbers (leading 0) get the country code.
     */
