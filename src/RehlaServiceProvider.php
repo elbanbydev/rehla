@@ -16,6 +16,7 @@ use Rehla\Console\InstallCommand;
 use Rehla\Console\ReportCommand;
 use Rehla\Http\Middleware\AuthorizePanel;
 use Rehla\Http\Middleware\RecordActivity;
+use Rehla\Services\ConsentManager;
 use Rehla\Services\JourneyRegistry;
 use Rehla\Services\ProgressQuery;
 use Rehla\Services\ProgressTracker;
@@ -45,6 +46,7 @@ final class RehlaServiceProvider extends ServiceProvider
 
         $this->app->singleton(ProviderManager::class);
         $this->app->singleton(FollowUpSender::class);
+        $this->app->singleton(ConsentManager::class);
 
         $this->app->singleton(TemplateSuggester::class, static fn (): TemplateSuggester => new TemplateSuggester);
     }
@@ -78,6 +80,24 @@ final class RehlaServiceProvider extends ServiceProvider
         $this->app->make(Router::class)->aliasMiddleware('rehla.activity', RecordActivity::class);
 
         $this->registerPanelRoutes();
+        $this->registerWebhookRoutes();
+    }
+
+    private function registerWebhookRoutes(): void
+    {
+        $config = $this->app->make(Config::class);
+
+        if ((string) $config->get('rehla.automation.providers.meta.verify_token', '') === ''
+            || (string) $config->get('rehla.automation.providers.meta.app_secret', '') === '') {
+            return;
+        }
+
+        Route::group([
+            'prefix' => (string) $config->get('rehla.webhooks.path', 'rehla/webhooks/meta'),
+            'middleware' => (array) $config->get('rehla.webhooks.middleware', ['api']),
+        ], function (): void {
+            $this->loadRoutesFrom(__DIR__.'/../routes/webhooks.php');
+        });
     }
 
     private function registerPanelRoutes(): void

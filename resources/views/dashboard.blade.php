@@ -76,6 +76,9 @@
                                 @if ($warnWithinHours > 0 && ($lastFollowUps[$user->getKey()] ?? null) !== null && $lastFollowUps[$user->getKey()]->gt(now()->subHours($warnWithinHours)))
                                 data-recent-followup="{{ $lastFollowUps[$user->getKey()]->diffForHumans() }}"
                                 @endif
+                                @if (isset($optedOut[$user->getKey()]))
+                                data-opted-out="1"
+                                @endif
                                 data-name="{{ $user->getAttribute($nameAttribute) }}"
                                 data-number="{{ $phones[$user->getKey()] }}"
                                 data-suggested="{{ $suggestions[$user->getKey()] ?? '' }}">
@@ -120,6 +123,9 @@
                 <dd id="rehla-modal-number" dir="ltr"></dd>
             </dl>
             <div class="followup-warning" id="rehla-modal-warning" hidden></div>
+            <div class="followup-warning" id="rehla-modal-optout" hidden>
+                <label><input type="checkbox" id="rehla-optout-override"> {{ __('rehla::rehla.modal.optout_override') }}</label>
+            </div>
             <div class="field">
                 <label for="rehla-modal-template">{{ __('rehla::rehla.modal.template') }}</label>
                 <select id="rehla-modal-template"></select>
@@ -155,6 +161,10 @@
             var overlay = document.getElementById('rehla-modal');
             var nameEl = document.getElementById('rehla-modal-name');
             var warningEl = document.getElementById('rehla-modal-warning');
+            var optoutEl = document.getElementById('rehla-modal-optout');
+            var optoutOverrideEl = document.getElementById('rehla-optout-override');
+            var sendButtonEl = document.getElementById('rehla-modal-send');
+            var optedOut = false;
             var numberEl = document.getElementById('rehla-modal-number');
             var selectEl = document.getElementById('rehla-modal-template');
             var messageEl = document.getElementById('rehla-modal-message');
@@ -209,6 +219,10 @@
                     confirmEl.hidden = true;
                     nameEl.textContent = currentName;
                     var recent = button.getAttribute('data-recent-followup');
+                    optedOut = button.getAttribute('data-opted-out') === '1';
+                    optoutEl.hidden = !optedOut;
+                    optoutOverrideEl.checked = false;
+                    sendButtonEl.disabled = optedOut;
                     warningEl.hidden = !recent;
                     warningEl.textContent = recent ? labels.recent + ' (' + recent + ')' : '';
                     numberEl.textContent = number;
@@ -228,6 +242,10 @@
                 if (event.target === overlay) {
                     overlay.classList.remove('open');
                 }
+            });
+
+            optoutOverrideEl.addEventListener('change', function () {
+                sendButtonEl.disabled = optedOut && !optoutOverrideEl.checked;
             });
 
             document.getElementById('rehla-modal-send').addEventListener('click', function () {
@@ -255,7 +273,8 @@
                         message: message,
                         template_id: selected ? selected.id : null,
                         journey: selected ? selected.journey : null,
-                        step: selected ? selected.step : null
+                        step: selected ? selected.step : null,
+                        override_opt_out: optedOut && optoutOverrideEl.checked
                     })
                 }).then(function (response) {
                     return response.ok ? response.json() : null;

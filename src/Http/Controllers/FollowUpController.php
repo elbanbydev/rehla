@@ -11,6 +11,7 @@ use Illuminate\Validation\ValidationException;
 use Rehla\Exceptions\ConfigurationException;
 use Rehla\Models\RehlaFollowUp;
 use Rehla\Models\RehlaTemplate;
+use Rehla\Services\ConsentManager;
 use Rehla\Services\JourneyRegistry;
 
 final class FollowUpController
@@ -28,12 +29,17 @@ final class FollowUpController
             'template_id' => ['nullable', 'integer', 'exists:rehla_templates,id'],
             'journey' => ['nullable', 'string', 'max:100'],
             'step' => ['nullable', 'string', 'max:100'],
+            'override_opt_out' => ['nullable', 'boolean'],
         ]);
 
         $user = $this->findUser((int) $data['user_id']);
 
         if ($user === null) {
             throw ValidationException::withMessages(['user_id' => __('rehla::rehla.validation.unknown_user')]);
+        }
+
+        if (! $request->boolean('override_opt_out') && app(ConsentManager::class)->isOptedOut($user)) {
+            throw ValidationException::withMessages(['user_id' => __('rehla::rehla.validation.opted_out')]);
         }
 
         $journey = isset($data['journey']) && $data['journey'] !== '' ? $data['journey'] : null;

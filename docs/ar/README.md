@@ -150,6 +150,8 @@ REHLA_AUTOMATION_ENABLED=true
 REHLA_AUTOMATION_PROVIDER=log      # log (تجريبي), meta, http, أو بتاعك
 REHLA_META_PHONE_NUMBER_ID=...
 REHLA_META_ACCESS_TOKEN=...
+REHLA_META_VERIFY_TOKEN=...        # للـ webhook
+REHLA_META_APP_SECRET=...
 ```
 
 مقدّمو الخدمة (`rehla.automation.providers`):
@@ -160,4 +162,17 @@ REHLA_META_ACCESS_TOKEN=...
 
 الإرسال بيشتغل على الـ queue بتاعك (`rehla.automation.queue`)، فلازم يكون عندك queue worker شغال. الأعطال المؤقتة (timeout أو 429 أو 5xx) بتتعاد بالمهل في `rehla.automation.retry.backoff_seconds` (بالثواني: 60 = دقيقة، 3600 = ساعة)، والدائمة بتتعلّم فاشلة مع سبب المزوّد. كل إرسال تلقائي بيتسجّل في نفس سجل المتابعات زي اليدوي وعليه علامة "تلقائي".
 
-الإصدار ده فيه طبقة الإرسال بس (`Rehla\Automation\FollowUpSender::queue($user, $message)`). الموافقة ومعالجة STOP والقواعد وتاب البانل جايين في الإصدارات الجاية، فلسه متوجهوش على مستخدمين حقيقيين.
+الموافقة الأول. افتراضياً Rehla بتبعت للمستخدمين اللي وافقوا بس (`rehla.consent.required`). وميتا كمان بتشترط الموافقة: https://developers.facebook.com/docs/whatsapp/overview/getting-opt-in/
+
+```php
+Rehla::consent()->optIn($user, 'signup_form', 'ticked the box');
+Rehla::consent()->optOut($user);        // وكمان بيلغي الرسائل التلقائية الواقفة في الطابور
+```
+
+مصدر الموافقة (`rehla.consent.source`): `table` (النداءات اللي فوق، آخر قرار هو المعتمد والتاريخ محفوظ)، أو `attribute` (عمود أو accessor قيمته صحيحة، اسمه في `attribute`)، أو `resolver` (كلاس بيطبّق `Rehla\Contracts\ConsentResolver`). أي إيقاف متسجّل عن طريق Rehla بيمنع الإرسال مهما كان المصدر. خلّي `required` بـ `false` بس لو بتجمع الموافقة من مكان تاني. و`Rehla::forget($user)` بيمسح تاريخ الموافقة كمان.
+
+الـ webhook (حالة التسليم وردود STOP). بيتسجّل بس لما الـ meta يكون عنده `REHLA_META_VERIFY_TOKEN` و`REHLA_META_APP_SECRET`. وجّه ميتا على `https://your-app/rehla/webhooks/meta` (`rehla.webhooks.path` و`rehla.webhooks.middleware`). أي طلب من غير `X-Hub-Signature-256` صحيح بيترفض. حالات التسليم بتتحرك لقدّام بس (sent ثم delivered ثم read)، والفشل بيتسجّل مع سبب ميتا. المستخدم اللي يرد بكلمة إيقاف (`rehla.webhooks.stop_keywords`، عربي وإنجليزي افتراضياً، لازم الرسالة كلها تطابق، وأشكال الهمزة متساوية) بيتعمله إيقاف. و`start_keywords` و`stop_reply` / `start_reply` اختيارية وكلها في الكونفيج. مطابقة الرقم بمستخدم محتاجة `rehla.phone_attribute` يكون عمود حقيقي. مرجع ميتا: https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages/
+
+في البانل المستخدمين اللي عملوا إيقاف عليهم علامة "أوقف الرسائل"، والمودال بيطلب تأكيد صريح قبل رسالة يدوية ليهم.
+
+القواعد وتاب البانل والتقوية جايين في الإصدارات الجاية، فلسه متوجّهش الإرسال التلقائي على مستخدمين حقيقيين.

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Config;
 use Rehla\Exceptions\AutomationException;
 use Rehla\Jobs\SendAutomatedFollowUp;
 use Rehla\Models\RehlaFollowUp;
+use Rehla\Services\ConsentManager;
 use Rehla\Services\WhatsAppLink;
 
 /**
@@ -17,7 +18,10 @@ use Rehla\Services\WhatsAppLink;
  */
 final class FollowUpSender
 {
-    public function __construct(private readonly ProviderManager $providers) {}
+    public function __construct(
+        private readonly ProviderManager $providers,
+        private readonly ConsentManager $consent,
+    ) {}
 
     /**
      * @param  array{
@@ -34,6 +38,10 @@ final class FollowUpSender
     {
         if (! (bool) Config::get('rehla.automation.enabled', false)) {
             throw AutomationException::disabled();
+        }
+
+        if (! $this->consent->allows($user)) {
+            throw AutomationException::noConsent();
         }
 
         $key = $options['idempotency_key'] ?? null;

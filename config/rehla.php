@@ -103,6 +103,10 @@ return [
                 'api_version' => env('REHLA_META_API_VERSION', 'v21.0'),
                 'language' => env('REHLA_META_TEMPLATE_LANGUAGE', 'ar'),
                 'timeout' => 15,
+                // For the webhook below: the token you type in Meta's webhook
+                // setup, and your Meta app secret (checks the signature).
+                'verify_token' => env('REHLA_META_VERIFY_TOKEN'),
+                'app_secret' => env('REHLA_META_APP_SECRET'),
             ],
 
             // Any service that takes an HTTP request. Body values may use
@@ -130,6 +134,39 @@ return [
             'max_attempts' => 3,
             'backoff_seconds' => [60, 300, 900],
         ],
+    ],
+
+    /*
+    | Consent for automatic messages. Meta requires the user's opt-in.
+    | required: false lets automation message users without a record
+    |   (an opt-out always blocks, whatever this says).
+    | source: "table" (Rehla::consent()->optIn($user)), "attribute" (a
+    |   truthy column or accessor named in `attribute`), or "resolver"
+    |   (an invokable class implementing Rehla\Contracts\ConsentResolver).
+    */
+    'consent' => [
+        'required' => true,
+        'source' => 'table',
+        'attribute' => null,
+        'resolver' => null,
+    ],
+
+    /*
+    | Meta webhook: delivery status updates and STOP replies. It is only
+    | registered when the meta provider has both verify_token and app_secret.
+    | Point Meta at https://your-app/<path>. Matching a STOP reply to a user
+    | needs `phone_attribute` to be a real database column.
+    | Keywords match the whole message, case-insensitive; Arabic hamza forms
+    | are treated alike. stop_reply / start_reply: text answered after a
+    | match (allowed because the user just wrote to you); null = silent.
+    */
+    'webhooks' => [
+        'path' => 'rehla/webhooks/meta',
+        'middleware' => ['api'],
+        'stop_keywords' => ['stop', 'unsubscribe', 'إيقاف', 'توقف', 'إلغاء الاشتراك'],
+        'start_keywords' => [],
+        'stop_reply' => null,
+        'start_reply' => null,
     ],
 
     /*

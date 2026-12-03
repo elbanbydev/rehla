@@ -11,6 +11,7 @@ use Rehla\Enums\StepStatus;
 use Rehla\Events\StepCompleted;
 use Rehla\Events\StepStarted;
 use Rehla\Models\RehlaActivity;
+use Rehla\Models\RehlaConsent;
 use Rehla\Models\RehlaFollowUp;
 use Rehla\Models\RehlaStepProgress;
 
@@ -141,6 +142,7 @@ final class ProgressTracker
         RehlaStepProgress::query()->whereMorphedTo('trackable', $user)->delete();
         RehlaActivity::query()->whereMorphedTo('trackable', $user)->delete();
         RehlaFollowUp::query()->whereMorphedTo('trackable', $user)->delete();
+        RehlaConsent::query()->whereMorphedTo('trackable', $user)->delete();
     }
 
     /**

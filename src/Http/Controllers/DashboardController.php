@@ -14,6 +14,7 @@ use Rehla\Exceptions\ConfigurationException;
 use Rehla\Models\RehlaActivity;
 use Rehla\Models\RehlaFollowUp;
 use Rehla\Models\RehlaTemplate;
+use Rehla\Services\ConsentManager;
 use Rehla\Services\JourneyRegistry;
 use Rehla\Services\ProgressQuery;
 use Rehla\Services\TemplateSuggester;
@@ -135,6 +136,7 @@ final class DashboardController
             'phones' => $phones,
             'lastSeen' => $lastSeen,
             'lastFollowUps' => $lastFollowUps,
+            'optedOut' => app(ConsentManager::class)->optedOutAmong($userInstance, $ids),
             'confirmSent' => (bool) config('rehla.follow_up.confirm_sent', true),
             'warnWithinHours' => max(0, (int) config('rehla.follow_up.warn_within_hours', 24)),
             'nameAttribute' => $nameAttribute,

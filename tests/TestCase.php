@@ -41,6 +41,8 @@ abstract class TestCase extends Orchestra
             ],
         ]);
         $app['config']->set('rehla.panel.gate', 'viewRehla');
+        $app['config']->set('rehla.automation.providers.meta.verify_token', 'vt');
+        $app['config']->set('rehla.automation.providers.meta.app_secret', 'shh');
     }
 
     protected function defineDatabaseMigrations(): void

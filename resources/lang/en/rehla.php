@@ -50,6 +50,7 @@ return [
     'no_phone' => 'No number saved',
     'empty_users' => 'No users match this filter.',
     'modal' => [
+        'optout_override' => 'This user opted out of WhatsApp messages. Tick to send anyway.',
         'recent_warning' => 'Someone already followed up with this user recently. Check the history first.',
         'title' => 'Send a WhatsApp message',
         'name' => 'User',
@@ -85,6 +86,7 @@ return [
     ],
     'validation' => [
         'unknown_journey' => 'This journey is not defined in the rehla.journeys config.',
+        'opted_out' => 'This user opted out of WhatsApp messages.',
         'unknown_user' => 'This user does not exist.',
         'unknown_step' => 'This step is not defined in the chosen journey.',
         'step_needs_journey' => 'Choose a journey when the template is tied to a step.',

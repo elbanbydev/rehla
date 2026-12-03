@@ -9,7 +9,7 @@ use Rehla\Http\Middleware\RecordActivity;
 
 function dropRehlaTables(): void
 {
-    foreach (['rehla_follow_ups', 'rehla_templates', 'rehla_activity', 'rehla_step_progress'] as $table) {
+    foreach (['rehla_consents', 'rehla_follow_ups', 'rehla_templates', 'rehla_activity', 'rehla_step_progress'] as $table) {
         Schema::dropIfExists($table);
     }
 

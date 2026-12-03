@@ -6,6 +6,7 @@ namespace Rehla\Jobs;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
@@ -13,6 +14,7 @@ use Rehla\Automation\OutboundMessage;
 use Rehla\Automation\ProviderManager;
 use Rehla\Exceptions\RehlaException;
 use Rehla\Models\RehlaFollowUp;
+use Rehla\Services\ConsentManager;
 
 final class SendAutomatedFollowUp implements ShouldQueue
 {
@@ -26,11 +28,23 @@ final class SendAutomatedFollowUp implements ShouldQueue
 
     public function __construct(public readonly int $followUpId) {}
 
-    public function handle(ProviderManager $providers): void
+    public function handle(ProviderManager $providers, ConsentManager $consent): void
     {
         $followUp = RehlaFollowUp::query()->find($this->followUpId);
 
         if ($followUp === null || $followUp->status !== RehlaFollowUp::STATUS_QUEUED) {
+            return;
+        }
+
+        $user = $followUp->trackable;
+
+        if ($user instanceof Model && ! $consent->allows($user)) {
+            // Opted out (or consent withdrawn) while the message waited.
+            $followUp->forceFill([
+                'status' => RehlaFollowUp::STATUS_CANCELLED,
+                'skip_reason' => $consent->isOptedOut($user) ? 'opted_out' : 'no_consent',
+            ])->save();
+
             return;
         }
 
