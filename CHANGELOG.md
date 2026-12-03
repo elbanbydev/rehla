@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Changed (automation, phase E: hardening)
+- Placeholders expand in one pass (a user name containing `{step}` is no longer expanded); Meta template parameters are cleaned of newlines and repeated spaces.
+- Two overlapping runs cannot double-queue: a race on the idempotency key returns the existing row.
+- Queued sends whose job never ran are cancelled after `rehla.automation.stale_queued_hours` (default 24) so they cannot block the user.
+- `php artisan rehla:prune [--days=]` and `rehla.automation.retention_days` delete old automatic rows (manual follow-ups and consent are never touched).
+- README (EN and AR): go-live checklist.
+
 ### Added (automation, phase D: panel tab)
 - Automation tab in the panel: manage database rules, see config rules, dry-run preview per rule, history of the latest 50 automatic sends. Hide it with `rehla.panel.automation_tab = false`. EN and AR.
 

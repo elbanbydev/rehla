@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Bus;
 use Rehla\Automation\AutomationEngine;
+use Rehla\Automation\FollowUpSender;
 use Rehla\Automation\ProviderManager;
 use Rehla\Facades\Rehla;
 use Rehla\Jobs\SendAutomatedFollowUp;
@@ -243,4 +244,58 @@ it('has an artisan command with dry run', function () {
     expect(RehlaFollowUp::query()->count())->toBe(0);
 
     $this->artisan('rehla:automate')->expectsOutputToContain('Queued 1')->assertSuccessful();
+});
+
+it('expands placeholders once, so a name cannot inject another placeholder', function () {
+    stuckUser($this, ['name' => '{step}']);
+
+    $report = app(AutomationEngine::class)->run(dryRun: true);
+
+    expect($report->sends[0]['message'])->toBe('Hi {step}, finish "Complete the profile" in Main journey');
+});
+
+it('cleans Meta template parameters of newlines and extra spaces', function () {
+    config()->set('rehla.automation.rules.nudge.provider_template', ['name' => 'n', 'language' => 'ar', 'params' => ['name']]);
+    stuckUser($this, ['name' => "Sara\n\n  Ali"]);
+
+    app(AutomationEngine::class)->run();
+
+    expect(RehlaFollowUp::query()->firstOrFail()->payload['template_params'])->toBe(['Sara Ali']);
+});
+
+it('cancels queued sends whose job never ran', function () {
+    stuckUser($this);
+    app(AutomationEngine::class)->run();
+    RehlaFollowUp::query()->update(['created_at' => '2026-03-08 12:00:00']);
+
+    $report = app(AutomationEngine::class)->run();
+
+    expect(RehlaFollowUp::query()->where('skip_reason', 'stale')->count())->toBe(1)
+        ->and($report->sends)->toHaveCount(1); // the first one never went out, so the user is eligible again
+});
+
+it('returns the existing row when two runs race on one idempotency key', function () {
+    $user = stuckUser($this);
+    $sender = app(FollowUpSender::class);
+
+    $a = $sender->queue($user, 'hi', ['idempotency_key' => 'k1']);
+    $b = $sender->queue($user, 'hi', ['idempotency_key' => 'k1']);
+
+    expect($b->id)->toBe($a->id)->and(RehlaFollowUp::query()->count())->toBe(1);
+});
+
+it('prunes old automatic rows only, never manual ones or queued ones', function () {
+    $user = stuckUser($this);
+    $make = fn (string $source, string $status) => RehlaFollowUp::query()->forceCreate([
+        'trackable_type' => $user->getMorphClass(), 'trackable_id' => $user->id, 'message' => 'm',
+        'status' => $status, 'source' => $source, 'created_at' => '2025-01-01 00:00:00',
+    ]);
+    $make('automation', 'sent');
+    $make('automation', 'queued');
+    $make('manual', 'sent');
+
+    $this->artisan('rehla:prune')->expectsOutputToContain('No retention')->assertSuccessful();
+    $this->artisan('rehla:prune --days=30')->expectsOutputToContain('Deleted 1')->assertSuccessful();
+
+    expect(RehlaFollowUp::query()->count())->toBe(2);
 });

@@ -128,6 +128,13 @@ return [
             ],
         ],
 
+        // A queued send whose job never ran (stopped worker, lost queue) is
+        // cancelled after this many hours so it cannot block the user. 0 = never.
+        'stale_queued_hours' => 24,
+        // `php artisan rehla:prune` deletes finished automatic sends older
+        // than this many days. null/0 = keep everything.
+        'retention_days' => null,
+
         // Safety limits. All changeable; 0 or null turns a limit off.
         'cooldown_hours' => 72,        // no automatic message within this long after any sent follow-up
         'manual_lock_hours' => 2,      // an admin's open WhatsApp draft blocks automation this long
