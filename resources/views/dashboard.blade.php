@@ -1,39 +1,39 @@
-@extends('rihla::layout')
+@extends('rehla::layout')
 
-@section('title', __('rihla::rihla.panel_title'))
+@section('title', __('rehla::rehla.panel_title'))
 
 @section('content')
     @if($journeys->keys() !== [])
         <div class="tabs">
             @foreach($journeys->keys() as $key)
-                <a href="{{ route('rihla.dashboard', ['journey' => $key, 'absent_days' => $days]) }}"
+                <a href="{{ route('rehla.dashboard', ['journey' => $key, 'absent_days' => $days]) }}"
                    class="{{ $key === $journey ? 'active' : '' }}">{{ $journeys->label($key) }}</a>
             @endforeach
         </div>
     @endif
 
-    <form method="get" action="{{ route('rihla.dashboard') }}" class="filter-bar">
+    <form method="get" action="{{ route('rehla.dashboard') }}" class="filter-bar">
         <input type="hidden" name="journey" value="{{ $journey }}">
-        <label for="absent_days">{{ __('rihla::rihla.filter_label') }}</label>
+        <label for="absent_days">{{ __('rehla::rehla.filter_label') }}</label>
         <input type="number" id="absent_days" name="absent_days" min="0" max="3650" value="{{ $days }}">
-        <span>{{ __('rihla::rihla.days_unit') }}</span>
-        <button type="submit" class="btn">{{ __('rihla::rihla.filter_apply') }}</button>
-        <span class="hint">{{ __('rihla::rihla.filter_hint') }}</span>
+        <span>{{ __('rehla::rehla.days_unit') }}</span>
+        <button type="submit" class="btn">{{ __('rehla::rehla.filter_apply') }}</button>
+        <span class="hint">{{ __('rehla::rehla.filter_hint') }}</span>
     </form>
 
     <table>
         <thead>
         <tr>
             <th>#</th>
-            <th>{{ __('rihla::rihla.name_column') }}</th>
+            <th>{{ __('rehla::rehla.name_column') }}</th>
             @foreach($userColumns as $label)
                 <th>{{ $label }}</th>
             @endforeach
-            <th>{{ __('rihla::rihla.columns.completed') }}</th>
-            <th>{{ __('rihla::rihla.columns.started') }}</th>
-            <th>{{ __('rihla::rihla.columns.not_started') }}</th>
-            <th>{{ __('rihla::rihla.last_visit') }}</th>
-            <th>{{ __('rihla::rihla.last_followup') }}</th>
+            <th>{{ __('rehla::rehla.columns.completed') }}</th>
+            <th>{{ __('rehla::rehla.columns.started') }}</th>
+            <th>{{ __('rehla::rehla.columns.not_started') }}</th>
+            <th>{{ __('rehla::rehla.last_visit') }}</th>
+            <th>{{ __('rehla::rehla.last_followup') }}</th>
             <th></th>
         </tr>
         </thead>
@@ -61,17 +61,17 @@
                         <span class="badge badge-todo">{{ $steps[$step] ?? $step }}</span>
                     @endforeach
                 </td>
-                <td>{{ $lastSeen[$user->getKey()] ?? null ? $lastSeen[$user->getKey()]->diffForHumans() : __('rihla::rihla.never_seen') }}</td>
+                <td>{{ $lastSeen[$user->getKey()] ?? null ? $lastSeen[$user->getKey()]->diffForHumans() : __('rehla::rehla.never_seen') }}</td>
                 <td>
-                    {{ ($lastFollowUps[$user->getKey()] ?? null) !== null ? $lastFollowUps[$user->getKey()]->diffForHumans() : __('rihla::rihla.never_followup') }}
-                    <button type="button" class="btn btn-plain btn-info" data-rihla-history
+                    {{ ($lastFollowUps[$user->getKey()] ?? null) !== null ? $lastFollowUps[$user->getKey()]->diffForHumans() : __('rehla::rehla.never_followup') }}
+                    <button type="button" class="btn btn-plain btn-info" data-rehla-history
                             data-user-id="{{ $user->getKey() }}"
                             data-user-name="{{ $user->getAttribute($nameAttribute) }}"
-                            title="{{ __('rihla::rihla.history.title') }}">i</button>
+                            title="{{ __('rehla::rehla.history.title') }}">i</button>
                 </td>
                 <td>
                     @if($phones[$user->getKey()] !== null)
-                        <button type="button" class="btn btn-wa" data-rihla-wa
+                        <button type="button" class="btn btn-wa" data-rehla-wa
                                 data-user-id="{{ $user->getKey() }}"
                                 @if ($warnWithinHours > 0 && ($lastFollowUps[$user->getKey()] ?? null) !== null && $lastFollowUps[$user->getKey()]->gt(now()->subHours($warnWithinHours)))
                                 data-recent-followup="{{ $lastFollowUps[$user->getKey()]->diffForHumans() }}"
@@ -79,18 +79,18 @@
                                 data-name="{{ $user->getAttribute($nameAttribute) }}"
                                 data-number="{{ $phones[$user->getKey()] }}"
                                 data-suggested="{{ $suggestions[$user->getKey()] ?? '' }}">
-                            {{ __('rihla::rihla.whatsapp_button') }}
+                            {{ __('rehla::rehla.whatsapp_button') }}
                         </button>
                     @else
-                        <button type="button" class="btn" disabled title="{{ __('rihla::rihla.no_phone') }}">
-                            {{ __('rihla::rihla.whatsapp_button') }}
+                        <button type="button" class="btn" disabled title="{{ __('rehla::rehla.no_phone') }}">
+                            {{ __('rehla::rehla.whatsapp_button') }}
                         </button>
                     @endif
                 </td>
             </tr>
         @empty
             <tr>
-                <td colspan="{{ count($userColumns) + 7 }}">{{ __('rihla::rihla.empty_users') }}</td>
+                <td colspan="{{ count($userColumns) + 7 }}">{{ __('rehla::rehla.empty_users') }}</td>
             </tr>
         @endforelse
         </tbody>
@@ -98,67 +98,67 @@
 
     {{ $users->links() }}
 
-    <div class="modal-overlay" id="rihla-modal">
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rihla-modal-title">
-            <h2 id="rihla-modal-title">{{ __('rihla::rihla.modal.title') }}</h2>
+    <div class="modal-overlay" id="rehla-modal">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rehla-modal-title">
+            <h2 id="rehla-modal-title">{{ __('rehla::rehla.modal.title') }}</h2>
             <dl>
-                <dt>{{ __('rihla::rihla.modal.name') }}</dt>
-                <dd id="rihla-modal-name"></dd>
-                <dt>{{ __('rihla::rihla.modal.number') }}</dt>
-                <dd id="rihla-modal-number" dir="ltr"></dd>
+                <dt>{{ __('rehla::rehla.modal.name') }}</dt>
+                <dd id="rehla-modal-name"></dd>
+                <dt>{{ __('rehla::rehla.modal.number') }}</dt>
+                <dd id="rehla-modal-number" dir="ltr"></dd>
             </dl>
-            <div class="followup-warning" id="rihla-modal-warning" hidden></div>
+            <div class="followup-warning" id="rehla-modal-warning" hidden></div>
             <div class="field">
-                <label for="rihla-modal-template">{{ __('rihla::rihla.modal.template') }}</label>
-                <select id="rihla-modal-template"></select>
+                <label for="rehla-modal-template">{{ __('rehla::rehla.modal.template') }}</label>
+                <select id="rehla-modal-template"></select>
             </div>
             <div class="field">
-                <label for="rihla-modal-message">{{ __('rihla::rihla.modal.message') }}</label>
-                <textarea id="rihla-modal-message"></textarea>
+                <label for="rehla-modal-message">{{ __('rehla::rehla.modal.message') }}</label>
+                <textarea id="rehla-modal-message"></textarea>
             </div>
             <div class="actions">
-                <button type="button" class="btn btn-plain" id="rihla-modal-cancel">{{ __('rihla::rihla.modal.cancel') }}</button>
-                <button type="button" class="btn btn-wa" id="rihla-modal-send">{{ __('rihla::rihla.modal.send') }}</button>
+                <button type="button" class="btn btn-plain" id="rehla-modal-cancel">{{ __('rehla::rehla.modal.cancel') }}</button>
+                <button type="button" class="btn btn-wa" id="rehla-modal-send">{{ __('rehla::rehla.modal.send') }}</button>
             </div>
         </div>
     </div>
 
-    <div class="modal-overlay" id="rihla-history-modal">
+    <div class="modal-overlay" id="rehla-history-modal">
         <div class="modal" role="dialog" aria-modal="true">
-            <h2 id="rihla-history-title"></h2>
-            <div id="rihla-history-body"></div>
+            <h2 id="rehla-history-title"></h2>
+            <div id="rehla-history-body"></div>
             <div class="actions">
-                <button type="button" class="btn btn-plain" id="rihla-history-close">{{ __('rihla::rihla.history.close') }}</button>
+                <button type="button" class="btn btn-plain" id="rehla-history-close">{{ __('rehla::rehla.history.close') }}</button>
             </div>
         </div>
     </div>
 
-    <script id="rihla-templates" type="application/json">{{ Illuminate\Support\Js::from($templates->map(static fn ($t) => ['id' => $t->id, 'title' => $t->title, 'content' => $t->content, 'type' => $t->type->value, 'step' => $t->step, 'journey' => $t->journey])->values()) }}</script>
+    <script id="rehla-templates" type="application/json">{{ Illuminate\Support\Js::from($templates->map(static fn ($t) => ['id' => $t->id, 'title' => $t->title, 'content' => $t->content, 'type' => $t->type->value, 'step' => $t->step, 'journey' => $t->journey])->values()) }}</script>
     <script>
         (function () {
             'use strict';
 
-            var templates = JSON.parse(document.getElementById('rihla-templates').textContent);
-            var overlay = document.getElementById('rihla-modal');
-            var nameEl = document.getElementById('rihla-modal-name');
-            var warningEl = document.getElementById('rihla-modal-warning');
-            var numberEl = document.getElementById('rihla-modal-number');
-            var selectEl = document.getElementById('rihla-modal-template');
-            var messageEl = document.getElementById('rihla-modal-message');
+            var templates = JSON.parse(document.getElementById('rehla-templates').textContent);
+            var overlay = document.getElementById('rehla-modal');
+            var nameEl = document.getElementById('rehla-modal-name');
+            var warningEl = document.getElementById('rehla-modal-warning');
+            var numberEl = document.getElementById('rehla-modal-number');
+            var selectEl = document.getElementById('rehla-modal-template');
+            var messageEl = document.getElementById('rehla-modal-message');
             var number = '';
             var currentName = '';
             var currentUserId = '';
-            var storeUrl = @json(route('rihla.follow-ups.store'));
-            var historyUrl = @json(route('rihla.follow-ups.index'));
+            var storeUrl = @json(route('rehla.follow-ups.store'));
+            var historyUrl = @json(route('rehla.follow-ups.index'));
             var csrfToken = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
-@php($rihlaJsLabels = ['by' => __('rihla::rihla.history.by'), 'about' => __('rihla::rihla.history.about'), 'empty' => __('rihla::rihla.history.empty'), 'loading' => __('rihla::rihla.history.loading'), 'recent' => __('rihla::rihla.modal.recent_warning')])
-            var labels = @json($rihlaJsLabels);
+@php($rehlaJsLabels = ['by' => __('rehla::rehla.history.by'), 'about' => __('rehla::rehla.history.about'), 'empty' => __('rehla::rehla.history.empty'), 'loading' => __('rehla::rehla.history.loading'), 'recent' => __('rehla::rehla.modal.recent_warning')])
+            var labels = @json($rehlaJsLabels);
 
             function fillSelect(selectedId) {
                 selectEl.textContent = '';
                 var placeholder = document.createElement('option');
                 placeholder.value = '';
-                placeholder.textContent = @json(__('rihla::rihla.modal.choose'));
+                placeholder.textContent = @json(__('rehla::rehla.modal.choose'));
                 selectEl.appendChild(placeholder);
                 templates.forEach(function (template) {
                     var option = document.createElement('option');
@@ -181,7 +181,7 @@
                 messageEl.value = found ? found.content.split('{name}').join(currentName) : '';
             }
 
-            document.querySelectorAll('[data-rihla-wa]').forEach(function (button) {
+            document.querySelectorAll('[data-rehla-wa]').forEach(function (button) {
                 button.addEventListener('click', function () {
                     number = button.getAttribute('data-number') || '';
                     currentName = button.getAttribute('data-name') || '';
@@ -199,7 +199,7 @@
 
             selectEl.addEventListener('change', syncMessage);
 
-            document.getElementById('rihla-modal-cancel').addEventListener('click', function () {
+            document.getElementById('rehla-modal-cancel').addEventListener('click', function () {
                 overlay.classList.remove('open');
             });
 
@@ -209,7 +209,7 @@
                 }
             });
 
-            document.getElementById('rihla-modal-send').addEventListener('click', function () {
+            document.getElementById('rehla-modal-send').addEventListener('click', function () {
                 var message = messageEl.value;
                 if (!number || !message) {
                     return;
@@ -244,9 +244,9 @@
                 window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(message), '_blank', 'noopener');
             });
 
-            var historyOverlay = document.getElementById('rihla-history-modal');
-            var historyTitle = document.getElementById('rihla-history-title');
-            var historyBody = document.getElementById('rihla-history-body');
+            var historyOverlay = document.getElementById('rehla-history-modal');
+            var historyTitle = document.getElementById('rehla-history-title');
+            var historyBody = document.getElementById('rehla-history-body');
 
             function renderHistory(items) {
                 historyBody.textContent = '';
@@ -277,7 +277,7 @@
                 });
             }
 
-            document.querySelectorAll('[data-rihla-history]').forEach(function (button) {
+            document.querySelectorAll('[data-rehla-history]').forEach(function (button) {
                 button.addEventListener('click', function () {
                     historyTitle.textContent = button.getAttribute('data-user-name') || '';
                     historyBody.textContent = labels.loading;
@@ -294,7 +294,7 @@
                 });
             });
 
-            document.getElementById('rihla-history-close').addEventListener('click', function () {
+            document.getElementById('rehla-history-close').addEventListener('click', function () {
                 historyOverlay.classList.remove('open');
             });
 

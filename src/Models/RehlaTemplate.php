@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Rihla\Models;
+namespace Rehla\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Rihla\Enums\TemplateType;
+use Rehla\Enums\TemplateType;
 
 /**
  * @property int $id
@@ -15,9 +15,9 @@ use Rihla\Enums\TemplateType;
  * @property string|null $step
  * @property TemplateType $type
  */
-final class RihlaTemplate extends Model
+final class RehlaTemplate extends Model
 {
-    protected $table = 'rihla_templates';
+    protected $table = 'rehla_templates';
 
     /** @var list<string> */
     protected $fillable = [

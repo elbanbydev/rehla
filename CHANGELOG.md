@@ -2,29 +2,32 @@
 
 ## Unreleased
 
+### Changed (breaking rename)
+- The package is now **Rehla**, matching its repository. It was named "Rihla" during pre-release development. Composer name `elbanbydev/rehla`, namespace `Rehla\`, config `config/rehla.php`, language namespace `rehla::`, facade `Rehla`, tables `rehla_*`, models `Rehla*`, env vars `REHLA_*`, routes `rehla.*`. Nothing was ever tagged or published under the old name, so there is no upgrade path to support.
+
 ### Added
-- The WhatsApp modal warns when the user was followed up within `rihla.follow_up.warn_within_hours` (default 24, 0 turns it off). It never blocks sending.
+- The WhatsApp modal warns when the user was followed up within `rehla.follow_up.warn_within_hours` (default 24, 0 turns it off). It never blocks sending.
 
 ## v0.4.0 - 2026-12-03
 
 ### Added
-- Follow-up tracking: when the admin confirms the WhatsApp modal, Rihla records who followed up, when, the exact message sent, and the template/journey/step it was about (template title snapshotted, so history survives template edits and deletions).
+- Follow-up tracking: when the admin confirms the WhatsApp modal, Rehla records who followed up, when, the exact message sent, and the template/journey/step it was about (template title snapshotted, so history survives template edits and deletions).
 - "Last follow-up" column in the panel table, next to "Last visit", so no two admins message the same user twice.
 - An (i) button per row opens the follow-up history popup: every recorded message to that user, newest first (up to 50), with sender, time and subject.
-- Recording and history endpoints live behind the same panel Gate; `Rihla::forget($user)` now removes follow-up records too.
+- Recording and history endpoints live behind the same panel Gate; `Rehla::forget($user)` now removes follow-up records too.
 
 
 ## v0.3.1 - 2026-12-03
 
 ### Added
-- `rihla:report` artisan command: per-journey table of how many users completed, started, or never started each step.
+- `rehla:report` artisan command: per-journey table of how many users completed, started, or never started each step.
 
 ## v0.3.0 - 2026-12-03
 
 ### Added
 - `{name}` placeholder in template content, replaced with the user's name when the modal fills the message.
 - "Last visit" column in the panel table (relative time, or "Never").
-- `Rihla::forget($user)`: delete a user's progress and visit records, for account deletion cleanup.
+- `Rehla::forget($user)`: delete a user's progress and visit records, for account deletion cleanup.
 
 ## v0.2.0 - 2026-12-03
 
@@ -33,7 +36,7 @@
 - The complete transition is now won with one atomic `UPDATE ... WHERE status = 'started'`, so two concurrent completes cannot both fire `StepCompleted`.
 - `touch()` (visit tracking) swallows the duplicate-key race instead of erroring a normal page view.
 - Dashboard join/order by the user model's actual key name instead of a hardcoded `id`.
-- Clear `ConfigurationException` when `rihla.user_model` points at a missing class.
+- Clear `ConfigurationException` when `rehla.user_model` points at a missing class.
 - wa.me numbers shorter than 8 digits are rejected as undialable instead of producing a broken link.
 
 ## v0.1.0 - 2026-12-03
@@ -41,10 +44,10 @@
 First public build.
 
 ### Added
-- Journey + step definitions in config (`rihla.journeys`), ordered; "not started" derived from that order.
-- Tracking API (`Rihla::start/complete/reset/progress`), idempotent transitions, `StepStarted`/`StepCompleted` events.
-- Last-visit tracking via the `rihla.activity` middleware alias, throttled writes, guests ignored.
-- Admin panel at `/rihla` (Gate-closed by default): per-user table with the three journey columns, journey tabs, pagination, and the "no visit for at least N day(s)" filter (0 = everyone; never-visited users count from registration).
+- Journey + step definitions in config (`rehla.journeys`), ordered; "not started" derived from that order.
+- Tracking API (`Rehla::start/complete/reset/progress`), idempotent transitions, `StepStarted`/`StepCompleted` events.
+- Last-visit tracking via the `rehla.activity` middleware alias, throttled writes, guests ignored.
+- Admin panel at `/rehla` (Gate-closed by default): per-user table with the three journey columns, journey tabs, pagination, and the "no visit for at least N day(s)" filter (0 = everyone; never-visited users count from registration).
 - WhatsApp re-engagement modal per user row: name, normalised wa.me number, template dropdown, prefilled editable message, confirm opens `wa.me` in a new tab.
 - Message templates CRUD: title + content, optional journey/step binding, `encourage_continue` / `encourage_start` types.
 - Smart default selection: the in-progress step's continue template, otherwise the next not-started step's start template; admin override always possible.

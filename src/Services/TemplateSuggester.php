@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Rihla\Services;
+namespace Rehla\Services;
 
 use Illuminate\Database\Eloquent\Collection;
-use Rihla\Data\UserProgress;
-use Rihla\Enums\TemplateType;
-use Rihla\Models\RihlaTemplate;
+use Rehla\Data\UserProgress;
+use Rehla\Enums\TemplateType;
+use Rehla\Models\RehlaTemplate;
 
 /**
  * Picks the default message for the WhatsApp modal. The admin can always
@@ -22,9 +22,9 @@ use Rihla\Models\RihlaTemplate;
 final class TemplateSuggester
 {
     /**
-     * @param  Collection<int, RihlaTemplate>  $templates  Preloaded templates for the journey (plus general ones).
+     * @param  Collection<int, RehlaTemplate>  $templates  Preloaded templates for the journey (plus general ones).
      */
-    public function suggest(UserProgress $summary, string $journey, Collection $templates): ?RihlaTemplate
+    public function suggest(UserProgress $summary, string $journey, Collection $templates): ?RehlaTemplate
     {
         $inProgress = $summary->startedSteps[0] ?? null;
 
@@ -42,13 +42,13 @@ final class TemplateSuggester
     }
 
     /**
-     * @param  Collection<int, RihlaTemplate>  $templates
+     * @param  Collection<int, RehlaTemplate>  $templates
      */
-    private function pick(Collection $templates, string $journey, string $step, TemplateType $type): ?RihlaTemplate
+    private function pick(Collection $templates, string $journey, string $step, TemplateType $type): ?RehlaTemplate
     {
-        /** @var RihlaTemplate|null */
+        /** @var RehlaTemplate|null */
         return $templates
-            ->filter(static fn (RihlaTemplate $template): bool => $template->journey === $journey
+            ->filter(static fn (RehlaTemplate $template): bool => $template->journey === $journey
                 && $template->step === $step
                 && $template->type === $type)
             ->sortByDesc('updated_at')

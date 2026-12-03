@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Rihla\Http\Controllers;
+namespace Rehla\Http\Controllers;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
-use Rihla\Exceptions\ConfigurationException;
-use Rihla\Models\RihlaFollowUp;
-use Rihla\Models\RihlaTemplate;
-use Rihla\Services\JourneyRegistry;
+use Rehla\Exceptions\ConfigurationException;
+use Rehla\Models\RehlaFollowUp;
+use Rehla\Models\RehlaTemplate;
+use Rehla\Services\JourneyRegistry;
 
 final class FollowUpController
 {
@@ -25,7 +25,7 @@ final class FollowUpController
         $data = $request->validate([
             'user_id' => ['required', 'integer'],
             'message' => ['required', 'string', 'max:5000'],
-            'template_id' => ['nullable', 'integer', 'exists:rihla_templates,id'],
+            'template_id' => ['nullable', 'integer', 'exists:rehla_templates,id'],
             'journey' => ['nullable', 'string', 'max:100'],
             'step' => ['nullable', 'string', 'max:100'],
         ]);
@@ -33,30 +33,30 @@ final class FollowUpController
         $user = $this->findUser((int) $data['user_id']);
 
         if ($user === null) {
-            throw ValidationException::withMessages(['user_id' => __('rihla::rihla.validation.unknown_user')]);
+            throw ValidationException::withMessages(['user_id' => __('rehla::rehla.validation.unknown_user')]);
         }
 
         $journey = isset($data['journey']) && $data['journey'] !== '' ? $data['journey'] : null;
         $step = isset($data['step']) && $data['step'] !== '' ? $data['step'] : null;
 
         if ($journey !== null && ! $journeys->exists($journey)) {
-            throw ValidationException::withMessages(['journey' => __('rihla::rihla.validation.unknown_journey')]);
+            throw ValidationException::withMessages(['journey' => __('rehla::rehla.validation.unknown_journey')]);
         }
 
         if ($step !== null) {
             if ($journey === null) {
-                throw ValidationException::withMessages(['step' => __('rihla::rihla.validation.step_needs_journey')]);
+                throw ValidationException::withMessages(['step' => __('rehla::rehla.validation.step_needs_journey')]);
             }
 
             if (! $journeys->hasStep($journey, $step)) {
-                throw ValidationException::withMessages(['step' => __('rihla::rihla.validation.unknown_step')]);
+                throw ValidationException::withMessages(['step' => __('rehla::rehla.validation.unknown_step')]);
             }
         }
 
-        $template = isset($data['template_id']) ? RihlaTemplate::query()->find($data['template_id']) : null;
+        $template = isset($data['template_id']) ? RehlaTemplate::query()->find($data['template_id']) : null;
 
         $sender = $request->user();
-        $nameAttribute = (string) config('rihla.name_attribute', 'name');
+        $nameAttribute = (string) config('rehla.name_attribute', 'name');
         $senderName = null;
 
         if ($sender instanceof Model) {
@@ -64,7 +64,7 @@ final class FollowUpController
             $senderName = is_string($name) ? $name : null;
         }
 
-        $followUp = RihlaFollowUp::query()->create([
+        $followUp = RehlaFollowUp::query()->create([
             'trackable_type' => $user->getMorphClass(),
             'trackable_id' => $user->getKey(),
             'sender_type' => $sender instanceof Model ? $sender->getMorphClass() : null,
@@ -95,7 +95,7 @@ final class FollowUpController
 
         abort_if($user === null, 404);
 
-        $followUps = RihlaFollowUp::query()
+        $followUps = RehlaFollowUp::query()
             ->whereMorphedTo('trackable', $user)
             ->latest('created_at')
             ->latest('id')
@@ -103,7 +103,7 @@ final class FollowUpController
             ->get();
 
         return response()->json([
-            'items' => $followUps->map(static fn (RihlaFollowUp $followUp): array => [
+            'items' => $followUps->map(static fn (RehlaFollowUp $followUp): array => [
                 'id' => $followUp->getKey(),
                 'message' => $followUp->message,
                 'template_title' => $followUp->template_title,
@@ -120,7 +120,7 @@ final class FollowUpController
     private function findUser(int $id): ?Model
     {
         /** @var class-string<Model> $userModel */
-        $userModel = (string) config('rihla.user_model', 'App\\Models\\User');
+        $userModel = (string) config('rehla.user_model', 'App\\Models\\User');
 
         if (! class_exists($userModel) || ! is_subclass_of($userModel, Model::class)) {
             throw ConfigurationException::userModelMissing($userModel);

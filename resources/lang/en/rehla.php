@@ -66,7 +66,7 @@ return [
         'encourage_start' => 'Encourage to start the step',
     ],
     'validation' => [
-        'unknown_journey' => 'This journey is not defined in the rihla.journeys config.',
+        'unknown_journey' => 'This journey is not defined in the rehla.journeys config.',
         'unknown_user' => 'This user does not exist.',
         'unknown_step' => 'This step is not defined in the chosen journey.',
         'step_needs_journey' => 'Choose a journey when the template is tied to a step.',

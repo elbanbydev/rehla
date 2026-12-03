@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Rihla\Data;
+namespace Rehla\Data;
 
 /**
  * Where one user stands in one journey: three ordered step lists.

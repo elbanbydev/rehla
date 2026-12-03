@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Rihla\Exceptions;
+namespace Rehla\Exceptions;
 
-final class UnknownJourneyException extends RihlaException
+final class UnknownJourneyException extends RehlaException
 {
     public static function named(string $journey): self
     {
-        return new self("Journey [{$journey}] is not defined in the rihla.journeys config.");
+        return new self("Journey [{$journey}] is not defined in the rehla.journeys config.");
     }
 }

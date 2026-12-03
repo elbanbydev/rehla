@@ -1,12 +1,12 @@
-@extends('rihla::layout')
+@extends('rehla::layout')
 
-@section('title', __('rihla::rihla.templates.create'))
+@section('title', __('rehla::rehla.templates.create'))
 
 @section('content')
-    <h1>{{ __('rihla::rihla.templates.create') }}</h1>
-    <form method="post" action="{{ route('rihla.templates.store') }}">
+    <h1>{{ __('rehla::rehla.templates.create') }}</h1>
+    <form method="post" action="{{ route('rehla.templates.store') }}">
         @csrf
-        @include('rihla::templates._form')
-        <button type="submit" class="btn">{{ __('rihla::rihla.templates.save') }}</button>
+        @include('rehla::templates._form')
+        <button type="submit" class="btn">{{ __('rehla::rehla.templates.save') }}</button>
     </form>
 @endsection

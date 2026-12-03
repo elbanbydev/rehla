@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Rihla\Http\Controllers;
+namespace Rehla\Http\Controllers;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
-use Rihla\Exceptions\ConfigurationException;
-use Rihla\Models\RihlaActivity;
-use Rihla\Models\RihlaFollowUp;
-use Rihla\Models\RihlaTemplate;
-use Rihla\Services\JourneyRegistry;
-use Rihla\Services\ProgressQuery;
-use Rihla\Services\TemplateSuggester;
-use Rihla\Services\WhatsAppLink;
+use Rehla\Exceptions\ConfigurationException;
+use Rehla\Models\RehlaActivity;
+use Rehla\Models\RehlaFollowUp;
+use Rehla\Models\RehlaTemplate;
+use Rehla\Services\JourneyRegistry;
+use Rehla\Services\ProgressQuery;
+use Rehla\Services\TemplateSuggester;
+use Rehla\Services\WhatsAppLink;
 
 final class DashboardController
 {
@@ -40,7 +40,7 @@ final class DashboardController
         $days = isset($validated['absent_days']) ? (int) $validated['absent_days'] : 0;
 
         /** @var class-string<Model> $userModel */
-        $userModel = (string) config('rihla.user_model', 'App\\Models\\User');
+        $userModel = (string) config('rehla.user_model', 'App\\Models\\User');
 
         if (! class_exists($userModel) || ! is_subclass_of($userModel, Model::class)) {
             throw ConfigurationException::userModelMissing($userModel);
@@ -57,15 +57,15 @@ final class DashboardController
             $cutoff = now()->subDays($days);
             $morphClass = $userInstance->getMorphClass();
 
-            $query->leftJoin('rihla_activity', static function ($join) use ($morphClass, $table, $keyName): void {
-                $join->on('rihla_activity.trackable_id', '=', $table.'.'.$keyName)
-                    ->where('rihla_activity.trackable_type', '=', $morphClass);
+            $query->leftJoin('rehla_activity', static function ($join) use ($morphClass, $table, $keyName): void {
+                $join->on('rehla_activity.trackable_id', '=', $table.'.'.$keyName)
+                    ->where('rehla_activity.trackable_type', '=', $morphClass);
             });
 
             $query->where(static function ($outer) use ($cutoff, $table): void {
-                $outer->where('rihla_activity.last_seen_at', '<=', $cutoff)
+                $outer->where('rehla_activity.last_seen_at', '<=', $cutoff)
                     ->orWhere(static function ($inner) use ($cutoff, $table): void {
-                        $inner->whereNull('rihla_activity.last_seen_at')
+                        $inner->whereNull('rehla_activity.last_seen_at')
                             ->where($table.'.created_at', '<=', $cutoff);
                     });
             });
@@ -75,35 +75,35 @@ final class DashboardController
 
         $summaries = $progress->summarizeMany($users->items(), $journey);
 
-        $templates = RihlaTemplate::query()
+        $templates = RehlaTemplate::query()
             ->where(static function ($q) use ($journey): void {
                 $q->whereNull('journey')->orWhere('journey', $journey);
             })
             ->orderBy('title')
             ->get();
 
-        $nameAttribute = (string) config('rihla.name_attribute', 'name');
-        $phoneAttribute = (string) config('rihla.phone_attribute', 'phone');
-        $countryCode = config('rihla.whatsapp.default_country_code');
+        $nameAttribute = (string) config('rehla.name_attribute', 'name');
+        $phoneAttribute = (string) config('rehla.phone_attribute', 'phone');
+        $countryCode = config('rehla.whatsapp.default_country_code');
         $countryCode = is_string($countryCode) ? $countryCode : null;
 
         /** @var array<string, string> $userColumns */
-        $userColumns = (array) config('rihla.user_columns', []);
+        $userColumns = (array) config('rehla.user_columns', []);
 
         $ids = array_map(static fn (Model $user): mixed => $user->getKey(), $users->items());
 
-        $lastSeen = RihlaActivity::query()
+        $lastSeen = RehlaActivity::query()
             ->where('trackable_type', $userInstance->getMorphClass())
             ->whereIn('trackable_id', $ids)
             ->pluck('last_seen_at', 'trackable_id');
 
-        $lastFollowUps = RihlaFollowUp::query()
+        $lastFollowUps = RehlaFollowUp::query()
             ->where('trackable_type', $userInstance->getMorphClass())
             ->whereIn('trackable_id', $ids)
             ->selectRaw('trackable_id, MAX(created_at) as last_at')
             ->groupBy('trackable_id')
             ->get()
-            ->mapWithKeys(static fn (RihlaFollowUp $row): array => [
+            ->mapWithKeys(static fn (RehlaFollowUp $row): array => [
                 $row->trackable_id => Carbon::parse($row->getAttribute('last_at')),
             ])
             ->all();
@@ -119,7 +119,7 @@ final class DashboardController
             $phones[$key] = WhatsAppLink::normalizeNumber(is_string($phone) || is_int($phone) ? (string) $phone : null, $countryCode);
         }
 
-        return view('rihla::dashboard', [
+        return view('rehla::dashboard', [
             'journeys' => $journeys,
             'journey' => $journey,
             'steps' => $journeys->steps($journey),
@@ -131,7 +131,7 @@ final class DashboardController
             'phones' => $phones,
             'lastSeen' => $lastSeen,
             'lastFollowUps' => $lastFollowUps,
-            'warnWithinHours' => max(0, (int) config('rihla.follow_up.warn_within_hours', 24)),
+            'warnWithinHours' => max(0, (int) config('rehla.follow_up.warn_within_hours', 24)),
             'nameAttribute' => $nameAttribute,
             'userColumns' => $userColumns,
         ]);
