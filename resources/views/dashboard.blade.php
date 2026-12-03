@@ -62,7 +62,7 @@
                     @endforeach
                 </td>
                 <td>{{ $lastSeen[$user->getKey()] ?? null ? $lastSeen[$user->getKey()]->diffForHumans() : __('rihla::rihla.never_seen') }}</td>
-                <td>
+                <td style="white-space: nowrap;">
                     {{ ($lastFollowUps[$user->getKey()] ?? null) !== null ? $lastFollowUps[$user->getKey()]->diffForHumans() : __('rihla::rihla.never_followup') }}
                     <button type="button" class="btn btn-plain btn-info" data-rihla-history
                             data-user-id="{{ $user->getKey() }}"
@@ -259,9 +259,11 @@
                     row.className = 'followup-item';
                     var message = document.createElement('div');
                     message.className = 'followup-message';
+                    message.dir = 'auto';
                     message.textContent = item.message;
                     var meta = document.createElement('div');
                     meta.className = 'followup-meta';
+                    meta.dir = 'auto';
                     var bits = [item.ago];
                     if (item.sender_name) {
                         bits.push(labels.by + ' ' + item.sender_name);
