@@ -14,7 +14,7 @@
 
 واختيارياً، Stepwise تقدر كمان تبعت التذكيرات تلقائياً (مقفول افتراضياً): قواعد زي «بدأ خطوة ومخلصهاش من يومين»، وموافقة ومعالجة STOP، وساعات هدوء وفترات انتظار، وتجربة بدون إرسال، وتاب في البانل، ومزوّدين: Meta WhatsApp Cloud API أو HTTP عام أو log. شوف قسم الإرسال التلقائي تحت.
 
-> **الحالة: v0.5.0 قبل 1.0.** عليها اختبارات آلية (Pest وPHPStan مستوى 8 وPint، وCI على PHP 8.2 لـ8.4 مع Laravel 11 و12). طبقة الإرسال التلقائي متجربة على ردود ميتا/HTTP مزيّفة بس، فجرّبها برقمك وبمزوّد `log` الأول (شوف قايمة المراجعة تحت). الإصدارات الصغيرة قبل 1.0 ممكن تغيّر السلوك؛ شوف [CHANGELOG](../../CHANGELOG.md).
+> **الحالة: v0.6.0 قبل 1.0.** عليها اختبارات آلية (Pest وPHPStan مستوى 8 وPint، وCI على PHP 8.2 لـ8.4 مع Laravel 11 و12). طبقة الإرسال التلقائي متجربة على ردود ميتا/HTTP مزيّفة بس، فجرّبها برقمك وبمزوّد `log` الأول (شوف قايمة المراجعة تحت). الإصدارات الصغيرة قبل 1.0 ممكن تغيّر السلوك؛ شوف [CHANGELOG](../../CHANGELOG.md).
 
 ## المتطلبات
 
@@ -140,7 +140,7 @@ composer check   # pint --test, phpstan level 8, pest
 
 ## الترقية من Rehla
 
-Stepwise كان اسمه Rehla لحد v0.5.0. لو كنت منزّل `elbanbydev/rehla`، شوف جدول تغيير الأسماء في [CHANGELOG](../../CHANGELOG.md#unreleased). باختصار: `composer remove elbanbydev/rehla && composer require elbanbydev/stepwise`، وغيّر اسم `config/rehla.php` لـ `config/stepwise.php`، وبدّل `Rehla\` بـ `Stepwise\` و`REHLA_*` بـ `STEPWISE_*` والـ Gate من `viewRehla` لـ `viewStepwise`، وحدّث رابط الـ webhook في ميتا، وبعدين `php artisan migrate` (الجداول بتتغيّر أسماؤها والبيانات بتفضل).
+Stepwise كان اسمه Rehla لحد v0.5.0. لو كنت منزّل `elbanbydev/rehla`، شوف جدول تغيير الأسماء في [CHANGELOG](../../CHANGELOG.md#v060---2026-12-04). باختصار: `composer remove elbanbydev/rehla && composer require elbanbydev/stepwise`، وغيّر اسم `config/rehla.php` لـ `config/stepwise.php`، وبدّل `Rehla\` بـ `Stepwise\` و`REHLA_*` بـ `STEPWISE_*` والـ Gate من `viewRehla` لـ `viewStepwise`، وحدّث رابط الـ webhook في ميتا، وبعدين `php artisan migrate` (الجداول بتتغيّر أسماؤها والبيانات بتفضل).
 
 ## الترخيص
 

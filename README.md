@@ -14,7 +14,7 @@ On top of that table sits a re-engagement flow: a WhatsApp button per user that 
 
 Optionally, Stepwise can also send nudges automatically (off by default): rules such as "started a step but not finished for 2 days", consent and STOP handling, quiet hours, cooldowns, a dry run, a panel tab, and Meta WhatsApp Cloud API, generic HTTP or log drivers. See [Automatic WhatsApp sending](#automatic-whatsapp-sending-optional).
 
-> **Status: v0.5.0, pre-1.0.** Covered by an automated suite (Pest, PHPStan level 8, Pint, CI on PHP 8.2 to 8.4 with Laravel 11 and 12). The automatic sending layer is tested against faked Meta/HTTP responses only; try it with your own number and the `log` provider first (see the go-live checklist below). Minor releases before 1.0 may change behavior; see the [CHANGELOG](CHANGELOG.md).
+> **Status: v0.6.0, pre-1.0.** Covered by an automated suite (Pest, PHPStan level 8, Pint, CI on PHP 8.2 to 8.4 with Laravel 11 and 12). The automatic sending layer is tested against faked Meta/HTTP responses only; try it with your own number and the `log` provider first (see the go-live checklist below). Minor releases before 1.0 may change behavior; see the [CHANGELOG](CHANGELOG.md).
 
 ## Requirements
 
@@ -140,7 +140,7 @@ composer check   # pint --test, phpstan level 8, pest
 
 ## Upgrading from Rehla
 
-Stepwise was called Rehla until v0.5.0. If you installed `elbanbydev/rehla`, see the rename table in the [CHANGELOG](CHANGELOG.md#unreleased). Short version: `composer remove elbanbydev/rehla && composer require elbanbydev/stepwise`, rename `config/rehla.php` to `config/stepwise.php`, replace `Rehla\` with `Stepwise\`, `REHLA_*` env vars with `STEPWISE_*`, the Gate `viewRehla` with `viewStepwise`, update the Meta webhook URL, then `php artisan migrate` (tables are renamed, data is kept).
+Stepwise was called Rehla until v0.5.0 (v0.6.0 is the first release under the new name). If you installed `elbanbydev/rehla`, see the rename table in the [CHANGELOG](CHANGELOG.md#v060---2026-12-04). Short version: `composer remove elbanbydev/rehla && composer require elbanbydev/stepwise`, rename `config/rehla.php` to `config/stepwise.php`, replace `Rehla\` with `Stepwise\`, `REHLA_*` env vars with `STEPWISE_*`, the Gate `viewRehla` with `viewStepwise`, update the Meta webhook URL, then `php artisan migrate` (tables are renamed, data is kept).
 
 ## License
 
