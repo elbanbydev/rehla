@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Automation;
+namespace Stepwise\Automation;
 
 use InvalidArgumentException;
-use Rehla\Models\RehlaAutomationRule;
+use Stepwise\Models\StepwiseAutomationRule;
 
 /**
  * One automation rule, whether it came from config or the database.
@@ -79,7 +79,7 @@ final class Rule
         );
     }
 
-    public static function fromModel(RehlaAutomationRule $rule): self
+    public static function fromModel(StepwiseAutomationRule $rule): self
     {
         return new self(
             'db:'.$rule->id,

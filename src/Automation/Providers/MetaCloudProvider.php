@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Automation\Providers;
+namespace Stepwise\Automation\Providers;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
-use Rehla\Automation\OutboundMessage;
-use Rehla\Automation\SendResult;
-use Rehla\Contracts\WhatsAppProvider;
+use Stepwise\Automation\OutboundMessage;
+use Stepwise\Automation\SendResult;
+use Stepwise\Contracts\WhatsAppProvider;
 
 /**
  * WhatsApp Business Cloud API (Meta). A template name sends a template

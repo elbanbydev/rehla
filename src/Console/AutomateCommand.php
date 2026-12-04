@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Console;
+namespace Stepwise\Console;
 
 use Illuminate\Console\Command;
-use Rehla\Automation\AutomationEngine;
+use Stepwise\Automation\AutomationEngine;
 
 final class AutomateCommand extends Command
 {
     /** @var string */
-    protected $signature = 'rehla:automate
+    protected $signature = 'stepwise:automate
         {--dry-run : Show who would be messaged and why others are skipped, queue nothing}
         {--rule= : Run only one rule (its name or key, e.g. config:nudge or db:3)}';
 
@@ -24,7 +24,7 @@ final class AutomateCommand extends Command
         $report = $engine->run($dry, is_string($only) && $only !== '' ? $only : null);
 
         if (isset($report->skipped['automation_disabled'])) {
-            $this->warn('Automation is disabled (rehla.automation.enabled). Nothing was done.');
+            $this->warn('Automation is disabled (stepwise.automation.enabled). Nothing was done.');
 
             return self::SUCCESS;
         }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Jobs;
+namespace Stepwise\Jobs;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -10,11 +10,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Rehla\Automation\OutboundMessage;
-use Rehla\Automation\ProviderManager;
-use Rehla\Exceptions\RehlaException;
-use Rehla\Models\RehlaFollowUp;
-use Rehla\Services\ConsentManager;
+use Stepwise\Automation\OutboundMessage;
+use Stepwise\Automation\ProviderManager;
+use Stepwise\Exceptions\StepwiseException;
+use Stepwise\Models\StepwiseFollowUp;
+use Stepwise\Services\ConsentManager;
 
 final class SendAutomatedFollowUp implements ShouldQueue
 {
@@ -30,9 +30,9 @@ final class SendAutomatedFollowUp implements ShouldQueue
 
     public function handle(ProviderManager $providers, ConsentManager $consent): void
     {
-        $followUp = RehlaFollowUp::query()->find($this->followUpId);
+        $followUp = StepwiseFollowUp::query()->find($this->followUpId);
 
-        if ($followUp === null || $followUp->status !== RehlaFollowUp::STATUS_QUEUED) {
+        if ($followUp === null || $followUp->status !== StepwiseFollowUp::STATUS_QUEUED) {
             return;
         }
 
@@ -41,25 +41,25 @@ final class SendAutomatedFollowUp implements ShouldQueue
         if ($user instanceof Model && ! $consent->allows($user)) {
             // Opted out (or consent withdrawn) while the message waited.
             $followUp->forceFill([
-                'status' => RehlaFollowUp::STATUS_CANCELLED,
+                'status' => StepwiseFollowUp::STATUS_CANCELLED,
                 'skip_reason' => $consent->isOptedOut($user) ? 'opted_out' : 'no_consent',
             ])->save();
 
             return;
         }
 
-        if ($followUp->source === RehlaFollowUp::SOURCE_AUTOMATION && $followUp->rule_id !== null || str_contains((string) $followUp->idempotency_key, ':user:')) {
+        if ($followUp->source === StepwiseFollowUp::SOURCE_AUTOMATION && $followUp->rule_id !== null || str_contains((string) $followUp->idempotency_key, ':user:')) {
             // An admin may have messaged this user by hand while this waited.
-            $manual = RehlaFollowUp::query()
+            $manual = StepwiseFollowUp::query()
                 ->where('trackable_type', $followUp->trackable_type)
                 ->where('trackable_id', $followUp->trackable_id)
-                ->where('source', '!=', RehlaFollowUp::SOURCE_AUTOMATION)
-                ->whereIn('status', [RehlaFollowUp::STATUS_SENT, RehlaFollowUp::STATUS_OPENED])
+                ->where('source', '!=', StepwiseFollowUp::SOURCE_AUTOMATION)
+                ->whereIn('status', [StepwiseFollowUp::STATUS_SENT, StepwiseFollowUp::STATUS_OPENED])
                 ->where('created_at', '>=', $followUp->created_at)
                 ->exists();
 
             if ($manual) {
-                $followUp->forceFill(['status' => RehlaFollowUp::STATUS_CANCELLED, 'skip_reason' => 'manual_sent'])->save();
+                $followUp->forceFill(['status' => StepwiseFollowUp::STATUS_CANCELLED, 'skip_reason' => 'manual_sent'])->save();
 
                 return;
             }
@@ -88,7 +88,7 @@ final class SendAutomatedFollowUp implements ShouldQueue
                 templateParams: $params,
                 idempotencyKey: $followUp->idempotency_key,
             ));
-        } catch (RehlaException $e) {
+        } catch (StepwiseException $e) {
             // Misconfiguration will not fix itself between retries.
             $this->markFailed($followUp, 'configuration', $e->getMessage());
 
@@ -97,7 +97,7 @@ final class SendAutomatedFollowUp implements ShouldQueue
 
         if ($result->accepted) {
             $followUp->forceFill([
-                'status' => $result->simulated ? RehlaFollowUp::STATUS_SIMULATED : RehlaFollowUp::STATUS_SENT,
+                'status' => $result->simulated ? StepwiseFollowUp::STATUS_SIMULATED : StepwiseFollowUp::STATUS_SENT,
                 'sent_at' => $result->simulated ? null : now(),
                 'delivery_status' => $result->simulated ? 'simulated' : 'sent',
                 'provider_message_id' => $result->messageId,
@@ -108,7 +108,7 @@ final class SendAutomatedFollowUp implements ShouldQueue
             return;
         }
 
-        $max = max(1, (int) config('rehla.automation.retry.max_attempts', 3));
+        $max = max(1, (int) config('stepwise.automation.retry.max_attempts', 3));
         $followUp->refresh();
 
         if ($result->retryable && $followUp->attempts < $max) {
@@ -128,7 +128,7 @@ final class SendAutomatedFollowUp implements ShouldQueue
     private function backoff(int $attempt): int
     {
         /** @var list<int|string> $steps */
-        $steps = array_values((array) config('rehla.automation.retry.backoff_seconds', [60, 300, 900]));
+        $steps = array_values((array) config('stepwise.automation.retry.backoff_seconds', [60, 300, 900]));
 
         if ($steps === []) {
             return 60;
@@ -137,10 +137,10 @@ final class SendAutomatedFollowUp implements ShouldQueue
         return max(1, (int) ($steps[min($attempt, count($steps)) - 1]));
     }
 
-    private function markFailed(RehlaFollowUp $followUp, string $code, string $message): void
+    private function markFailed(StepwiseFollowUp $followUp, string $code, string $message): void
     {
         $followUp->forceFill([
-            'status' => RehlaFollowUp::STATUS_FAILED,
+            'status' => StepwiseFollowUp::STATUS_FAILED,
             'delivery_status' => 'failed',
             'error_code' => $code,
             'error_message' => mb_substr($message, 0, 1000),

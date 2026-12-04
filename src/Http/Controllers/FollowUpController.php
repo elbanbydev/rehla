@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Http\Controllers;
+namespace Stepwise\Http\Controllers;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
-use Rehla\Exceptions\ConfigurationException;
-use Rehla\Models\RehlaFollowUp;
-use Rehla\Models\RehlaTemplate;
-use Rehla\Services\ConsentManager;
-use Rehla\Services\JourneyRegistry;
+use Stepwise\Exceptions\ConfigurationException;
+use Stepwise\Models\StepwiseFollowUp;
+use Stepwise\Models\StepwiseTemplate;
+use Stepwise\Services\ConsentManager;
+use Stepwise\Services\JourneyRegistry;
 
 final class FollowUpController
 {
@@ -26,7 +26,7 @@ final class FollowUpController
         $data = $request->validate([
             'user_id' => ['required', 'integer'],
             'message' => ['required', 'string', 'max:5000'],
-            'template_id' => ['nullable', 'integer', 'exists:rehla_templates,id'],
+            'template_id' => ['nullable', 'integer', 'exists:stepwise_templates,id'],
             'journey' => ['nullable', 'string', 'max:100'],
             'step' => ['nullable', 'string', 'max:100'],
             'override_opt_out' => ['nullable', 'boolean'],
@@ -35,34 +35,34 @@ final class FollowUpController
         $user = $this->findUser((int) $data['user_id']);
 
         if ($user === null) {
-            throw ValidationException::withMessages(['user_id' => __('rehla::rehla.validation.unknown_user')]);
+            throw ValidationException::withMessages(['user_id' => __('stepwise::stepwise.validation.unknown_user')]);
         }
 
         if (! $request->boolean('override_opt_out') && app(ConsentManager::class)->isOptedOut($user)) {
-            throw ValidationException::withMessages(['user_id' => __('rehla::rehla.validation.opted_out')]);
+            throw ValidationException::withMessages(['user_id' => __('stepwise::stepwise.validation.opted_out')]);
         }
 
         $journey = isset($data['journey']) && $data['journey'] !== '' ? $data['journey'] : null;
         $step = isset($data['step']) && $data['step'] !== '' ? $data['step'] : null;
 
         if ($journey !== null && ! $journeys->exists($journey)) {
-            throw ValidationException::withMessages(['journey' => __('rehla::rehla.validation.unknown_journey')]);
+            throw ValidationException::withMessages(['journey' => __('stepwise::stepwise.validation.unknown_journey')]);
         }
 
         if ($step !== null) {
             if ($journey === null) {
-                throw ValidationException::withMessages(['step' => __('rehla::rehla.validation.step_needs_journey')]);
+                throw ValidationException::withMessages(['step' => __('stepwise::stepwise.validation.step_needs_journey')]);
             }
 
             if (! $journeys->hasStep($journey, $step)) {
-                throw ValidationException::withMessages(['step' => __('rehla::rehla.validation.unknown_step')]);
+                throw ValidationException::withMessages(['step' => __('stepwise::stepwise.validation.unknown_step')]);
             }
         }
 
-        $template = isset($data['template_id']) ? RehlaTemplate::query()->find($data['template_id']) : null;
+        $template = isset($data['template_id']) ? StepwiseTemplate::query()->find($data['template_id']) : null;
 
         $sender = $request->user();
-        $nameAttribute = (string) config('rehla.name_attribute', 'name');
+        $nameAttribute = (string) config('stepwise.name_attribute', 'name');
         $senderName = null;
 
         if ($sender instanceof Model) {
@@ -70,9 +70,9 @@ final class FollowUpController
             $senderName = is_string($name) ? $name : null;
         }
 
-        $confirmSent = (bool) config('rehla.follow_up.confirm_sent', true);
+        $confirmSent = (bool) config('stepwise.follow_up.confirm_sent', true);
 
-        $followUp = RehlaFollowUp::query()->create([
+        $followUp = StepwiseFollowUp::query()->create([
             'trackable_type' => $user->getMorphClass(),
             'trackable_id' => $user->getKey(),
             'sender_type' => $sender instanceof Model ? $sender->getMorphClass() : null,
@@ -84,7 +84,7 @@ final class FollowUpController
             'step' => $step,
             'message' => $data['message'],
             'channel' => 'whatsapp',
-            'status' => $confirmSent ? RehlaFollowUp::STATUS_OPENED : RehlaFollowUp::STATUS_SENT,
+            'status' => $confirmSent ? StepwiseFollowUp::STATUS_OPENED : StepwiseFollowUp::STATUS_SENT,
             'sent_at' => $confirmSent ? null : now(),
         ]);
 
@@ -104,7 +104,7 @@ final class FollowUpController
             'message' => ['nullable', 'string', 'max:5000'],
         ]);
 
-        $followUp = RehlaFollowUp::query()->find($id);
+        $followUp = StepwiseFollowUp::query()->find($id);
 
         abort_if($followUp === null, 404);
 
@@ -118,17 +118,17 @@ final class FollowUpController
             403,
         );
 
-        abort_unless($followUp->status === RehlaFollowUp::STATUS_OPENED, 409);
+        abort_unless($followUp->status === StepwiseFollowUp::STATUS_OPENED, 409);
 
         if ($data['outcome'] === 'sent') {
             $message = isset($data['message']) && trim($data['message']) !== '' ? $data['message'] : $followUp->message;
             $followUp->forceFill([
-                'status' => RehlaFollowUp::STATUS_SENT,
+                'status' => StepwiseFollowUp::STATUS_SENT,
                 'sent_at' => now(),
                 'message' => $message,
             ])->save();
         } else {
-            $followUp->forceFill(['status' => RehlaFollowUp::STATUS_NOT_SENT])->save();
+            $followUp->forceFill(['status' => StepwiseFollowUp::STATUS_NOT_SENT])->save();
         }
 
         return response()->json(['ok' => true, 'status' => $followUp->status]);
@@ -148,7 +148,7 @@ final class FollowUpController
 
         abort_if($user === null, 404);
 
-        $followUps = RehlaFollowUp::query()
+        $followUps = StepwiseFollowUp::query()
             ->whereMorphedTo('trackable', $user)
             ->latest('created_at')
             ->latest('id')
@@ -156,7 +156,7 @@ final class FollowUpController
             ->get();
 
         return response()->json([
-            'items' => $followUps->map(static fn (RehlaFollowUp $followUp): array => [
+            'items' => $followUps->map(static fn (StepwiseFollowUp $followUp): array => [
                 'id' => $followUp->getKey(),
                 'message' => $followUp->message,
                 'template_title' => $followUp->template_title,
@@ -176,7 +176,7 @@ final class FollowUpController
     private function findUser(int $id): ?Model
     {
         /** @var class-string<Model> $userModel */
-        $userModel = (string) config('rehla.user_model', 'App\\Models\\User');
+        $userModel = (string) config('stepwise.user_model', 'App\\Models\\User');
 
         if (! class_exists($userModel) || ! is_subclass_of($userModel, Model::class)) {
             throw ConfigurationException::userModelMissing($userModel);

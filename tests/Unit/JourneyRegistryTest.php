@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Rehla\Exceptions\UnknownJourneyException;
-use Rehla\Exceptions\UnknownStepException;
-use Rehla\Services\JourneyRegistry;
+use Stepwise\Exceptions\UnknownJourneyException;
+use Stepwise\Exceptions\UnknownStepException;
+use Stepwise\Services\JourneyRegistry;
 
 it('reads journeys and steps in their defined order', function () {
     $registry = app(JourneyRegistry::class);

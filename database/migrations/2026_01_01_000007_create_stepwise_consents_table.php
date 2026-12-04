@@ -11,7 +11,12 @@ return new class extends Migration
     /** Append-only: the latest row per user and channel is the current state. */
     public function up(): void
     {
-        Schema::create('rehla_consents', function (Blueprint $table): void {
+        // Already there: an install upgraded from the former Rehla package.
+        if (Schema::hasTable('stepwise_consents')) {
+            return;
+        }
+
+        Schema::create('stepwise_consents', function (Blueprint $table): void {
             $table->id();
             $table->string('trackable_type');
             $table->unsignedBigInteger('trackable_id');
@@ -21,12 +26,12 @@ return new class extends Migration
             $table->text('evidence')->nullable();
             $table->timestamps();
 
-            $table->index(['trackable_type', 'trackable_id', 'channel', 'id'], 'rehla_consents_user_index');
+            $table->index(['trackable_type', 'trackable_id', 'channel', 'id'], 'stepwise_consents_user_index');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('rehla_consents');
+        Schema::dropIfExists('stepwise_consents');
     }
 };

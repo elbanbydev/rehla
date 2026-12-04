@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Services;
+namespace Stepwise\Services;
 
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
-use Rehla\Contracts\ConsentResolver;
-use Rehla\Models\RehlaConsent;
-use Rehla\Models\RehlaFollowUp;
+use Stepwise\Contracts\ConsentResolver;
+use Stepwise\Models\StepwiseConsent;
+use Stepwise\Models\StepwiseFollowUp;
 
 /**
  * Whether a user may receive automatic WhatsApp messages. An opt-out (for
@@ -20,21 +20,21 @@ final class ConsentManager
 
     public function __construct(private readonly Application $app) {}
 
-    public function optIn(Model $user, ?string $source = null, ?string $evidence = null): RehlaConsent
+    public function optIn(Model $user, ?string $source = null, ?string $evidence = null): StepwiseConsent
     {
-        return $this->record($user, RehlaConsent::OPTED_IN, $source, $evidence);
+        return $this->record($user, StepwiseConsent::OPTED_IN, $source, $evidence);
     }
 
     /** Also cancels automatic messages still waiting in the queue. */
-    public function optOut(Model $user, ?string $source = null, ?string $evidence = null): RehlaConsent
+    public function optOut(Model $user, ?string $source = null, ?string $evidence = null): StepwiseConsent
     {
-        $consent = $this->record($user, RehlaConsent::OPTED_OUT, $source, $evidence);
+        $consent = $this->record($user, StepwiseConsent::OPTED_OUT, $source, $evidence);
 
-        RehlaFollowUp::query()
+        StepwiseFollowUp::query()
             ->whereMorphedTo('trackable', $user)
-            ->where('source', RehlaFollowUp::SOURCE_AUTOMATION)
-            ->where('status', RehlaFollowUp::STATUS_QUEUED)
-            ->update(['status' => RehlaFollowUp::STATUS_CANCELLED, 'skip_reason' => 'opted_out']);
+            ->where('source', StepwiseFollowUp::SOURCE_AUTOMATION)
+            ->where('status', StepwiseFollowUp::STATUS_QUEUED)
+            ->update(['status' => StepwiseFollowUp::STATUS_CANCELLED, 'skip_reason' => 'opted_out']);
 
         return $consent;
     }
@@ -42,7 +42,7 @@ final class ConsentManager
     /** The latest recorded decision: "opted_in", "opted_out" or null. */
     public function status(Model $user): ?string
     {
-        $latest = RehlaConsent::query()
+        $latest = StepwiseConsent::query()
             ->whereMorphedTo('trackable', $user)
             ->where('channel', self::CHANNEL)
             ->latest('id')
@@ -53,7 +53,7 @@ final class ConsentManager
 
     public function isOptedOut(Model $user): bool
     {
-        return $this->status($user) === RehlaConsent::OPTED_OUT;
+        return $this->status($user) === StepwiseConsent::OPTED_OUT;
     }
 
     /**
@@ -68,7 +68,7 @@ final class ConsentManager
 
         $latest = [];
 
-        $rows = RehlaConsent::query()
+        $rows = StepwiseConsent::query()
             ->where('trackable_type', $sample->getMorphClass())
             ->whereIn('trackable_id', $ids)
             ->where('channel', self::CHANNEL)
@@ -82,7 +82,7 @@ final class ConsentManager
         $out = [];
 
         foreach ($latest as $id => $status) {
-            if ($status === RehlaConsent::OPTED_OUT) {
+            if ($status === StepwiseConsent::OPTED_OUT) {
                 $out[$id] = true;
             }
         }
@@ -95,31 +95,31 @@ final class ConsentManager
     {
         $status = $this->status($user);
 
-        if ($status === RehlaConsent::OPTED_OUT) {
+        if ($status === StepwiseConsent::OPTED_OUT) {
             return false;
         }
 
-        if (! (bool) config('rehla.consent.required', true)) {
+        if (! (bool) config('stepwise.consent.required', true)) {
             return true;
         }
 
-        return match ((string) config('rehla.consent.source', 'table')) {
+        return match ((string) config('stepwise.consent.source', 'table')) {
             'attribute' => $this->fromAttribute($user),
             'resolver' => $this->fromResolver($user),
-            default => $status === RehlaConsent::OPTED_IN,
+            default => $status === StepwiseConsent::OPTED_IN,
         };
     }
 
     private function fromAttribute(Model $user): bool
     {
-        $attribute = config('rehla.consent.attribute');
+        $attribute = config('stepwise.consent.attribute');
 
         return is_string($attribute) && $attribute !== '' && (bool) $user->getAttribute($attribute);
     }
 
     private function fromResolver(Model $user): bool
     {
-        $class = config('rehla.consent.resolver');
+        $class = config('stepwise.consent.resolver');
 
         if (! is_string($class) || ! class_exists($class)) {
             return false;
@@ -130,9 +130,9 @@ final class ConsentManager
         return $resolver instanceof ConsentResolver && $resolver->hasConsent($user);
     }
 
-    private function record(Model $user, string $status, ?string $source, ?string $evidence): RehlaConsent
+    private function record(Model $user, string $status, ?string $source, ?string $evidence): StepwiseConsent
     {
-        return RehlaConsent::query()->create([
+        return StepwiseConsent::query()->create([
             'trackable_type' => $user->getMorphClass(),
             'trackable_id' => $user->getKey(),
             'channel' => self::CHANNEL,

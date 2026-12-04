@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Contracts;
+namespace Stepwise\Contracts;
 
 use Illuminate\Database\Eloquent\Model;
 
 /**
  * For apps that already keep consent somewhere else. Name an invokable class
- * implementing this in rehla.consent.resolver and set rehla.consent.source
+ * implementing this in stepwise.consent.resolver and set stepwise.consent.source
  * to "resolver".
  */
 interface ConsentResolver

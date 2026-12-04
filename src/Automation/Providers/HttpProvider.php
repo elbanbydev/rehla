@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Automation\Providers;
+namespace Stepwise\Automation\Providers;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
-use Rehla\Automation\OutboundMessage;
-use Rehla\Automation\SendResult;
-use Rehla\Automation\UrlGuard;
-use Rehla\Contracts\WhatsAppProvider;
+use Stepwise\Automation\OutboundMessage;
+use Stepwise\Automation\SendResult;
+use Stepwise\Automation\UrlGuard;
+use Stepwise\Contracts\WhatsAppProvider;
 
 /**
  * Generic provider for any service that accepts an HTTP request. The body is

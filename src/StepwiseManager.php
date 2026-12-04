@@ -2,31 +2,31 @@
 
 declare(strict_types=1);
 
-namespace Rehla;
+namespace Stepwise;
 
 use Illuminate\Contracts\Config\Repository as Config;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
-use Rehla\Data\UserProgress;
-use Rehla\Models\RehlaStepProgress;
-use Rehla\Services\ConsentManager;
-use Rehla\Services\JourneyRegistry;
-use Rehla\Services\ProgressQuery;
-use Rehla\Services\ProgressTracker;
+use Stepwise\Data\UserProgress;
+use Stepwise\Models\StepwiseStepProgress;
+use Stepwise\Services\ConsentManager;
+use Stepwise\Services\JourneyRegistry;
+use Stepwise\Services\ProgressQuery;
+use Stepwise\Services\ProgressTracker;
 
 /**
- * The developer-facing API: Rehla::start($user, 'default', 'profile').
+ * The developer-facing API: Stepwise::start($user, 'default', 'profile').
  */
-final class RehlaManager
+final class StepwiseManager
 {
     public function __construct(private readonly Application $app) {}
 
-    public function start(Model $user, string $step, ?string $journey = null): RehlaStepProgress
+    public function start(Model $user, string $step, ?string $journey = null): StepwiseStepProgress
     {
         return $this->tracker()->start($user, $this->journey($journey), $step);
     }
 
-    public function complete(Model $user, string $step, ?string $journey = null): RehlaStepProgress
+    public function complete(Model $user, string $step, ?string $journey = null): StepwiseStepProgress
     {
         return $this->tracker()->complete($user, $this->journey($journey), $step);
     }
@@ -62,7 +62,7 @@ final class RehlaManager
 
     public function recordVisit(Model $user): void
     {
-        $throttle = (int) $this->app->make(Config::class)->get('rehla.activity.throttle_seconds', 300);
+        $throttle = (int) $this->app->make(Config::class)->get('stepwise.activity.throttle_seconds', 300);
 
         $this->tracker()->touch($user, $throttle);
     }
@@ -76,7 +76,7 @@ final class RehlaManager
         $default = $this->registry()->defaultKey();
 
         if ($default === null) {
-            throw new Exceptions\UnknownJourneyException('No journeys are defined in the rehla.journeys config.');
+            throw new Exceptions\UnknownJourneyException('No journeys are defined in the stepwise.journeys config.');
         }
 
         return $default;

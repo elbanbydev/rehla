@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Console;
+namespace Stepwise\Console;
 
 use Illuminate\Console\Command;
-use Rehla\Models\RehlaFollowUp;
+use Stepwise\Models\StepwiseFollowUp;
 
 final class PruneCommand extends Command
 {
     /** @var string */
-    protected $signature = 'rehla:prune {--days= : Delete finished automatic sends older than this many days}';
+    protected $signature = 'stepwise:prune {--days= : Delete finished automatic sends older than this many days}';
 
     /** @var string */
     protected $description = 'Delete old automatic follow-up rows (data retention). Manual follow-ups and consent records are never touched.';
@@ -18,17 +18,17 @@ final class PruneCommand extends Command
     public function handle(): int
     {
         $option = $this->option('days');
-        $days = is_numeric($option) ? (int) $option : (int) config('rehla.automation.retention_days', 0);
+        $days = is_numeric($option) ? (int) $option : (int) config('stepwise.automation.retention_days', 0);
 
         if ($days < 1) {
-            $this->warn('No retention period set. Pass --days=N or set rehla.automation.retention_days.');
+            $this->warn('No retention period set. Pass --days=N or set stepwise.automation.retention_days.');
 
             return self::SUCCESS;
         }
 
-        $deleted = RehlaFollowUp::query()
-            ->where('source', RehlaFollowUp::SOURCE_AUTOMATION)
-            ->whereNotIn('status', [RehlaFollowUp::STATUS_QUEUED])
+        $deleted = StepwiseFollowUp::query()
+            ->where('source', StepwiseFollowUp::SOURCE_AUTOMATION)
+            ->whereNotIn('status', [StepwiseFollowUp::STATUS_QUEUED])
             ->where('created_at', '<', now()->subDays($days))
             ->delete();
 

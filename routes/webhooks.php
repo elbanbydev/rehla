@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
-use Rehla\Http\Controllers\MetaWebhookController;
+use Stepwise\Http\Controllers\MetaWebhookController;
 
-Route::get('/', [MetaWebhookController::class, 'verify'])->name('rehla.webhooks.meta.verify');
-Route::post('/', [MetaWebhookController::class, 'receive'])->name('rehla.webhooks.meta.receive');
+Route::get('/', [MetaWebhookController::class, 'verify'])->name('stepwise.webhooks.meta.verify');
+Route::post('/', [MetaWebhookController::class, 'receive'])->name('stepwise.webhooks.meta.receive');

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Services;
+namespace Stepwise\Services;
 
 /**
  * Builds wa.me deep links. wa.me wants digits only, in international

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Enums;
+namespace Stepwise\Enums;
 
 enum StepStatus: string
 {

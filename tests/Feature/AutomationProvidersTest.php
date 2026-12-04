@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
-use Rehla\Automation\OutboundMessage;
-use Rehla\Automation\ProviderManager;
-use Rehla\Automation\Providers\HttpProvider;
-use Rehla\Automation\Providers\MetaCloudProvider;
-use Rehla\Automation\SendResult;
-use Rehla\Automation\UrlGuard;
-use Rehla\Contracts\WhatsAppProvider;
-use Rehla\Exceptions\AutomationException;
+use Stepwise\Automation\OutboundMessage;
+use Stepwise\Automation\ProviderManager;
+use Stepwise\Automation\Providers\HttpProvider;
+use Stepwise\Automation\Providers\MetaCloudProvider;
+use Stepwise\Automation\SendResult;
+use Stepwise\Automation\UrlGuard;
+use Stepwise\Contracts\WhatsAppProvider;
+use Stepwise\Exceptions\AutomationException;
 
 it('sends a template message through Meta with ordered parameters', function () {
     Http::fake(['graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.ABC']]], 200)]);
@@ -104,9 +104,9 @@ it('accepts a public https URL and honours the explicit dev overrides', function
 });
 
 it('builds providers from config and supports custom drivers', function () {
-    config()->set('rehla.automation.provider', 'meta');
-    config()->set('rehla.automation.providers.meta.phone_number_id', '1');
-    config()->set('rehla.automation.providers.meta.access_token', 't');
+    config()->set('stepwise.automation.provider', 'meta');
+    config()->set('stepwise.automation.providers.meta.phone_number_id', '1');
+    config()->set('stepwise.automation.providers.meta.access_token', 't');
     $manager = app(ProviderManager::class);
 
     expect($manager->driver()->name())->toBe('meta')->and($manager->driver('log')->name())->toBe('log');
@@ -123,13 +123,13 @@ it('builds providers from config and supports custom drivers', function () {
             return SendResult::accepted('id');
         }
     });
-    config()->set('rehla.automation.providers.acme', ['driver' => 'acme']);
+    config()->set('stepwise.automation.providers.acme', ['driver' => 'acme']);
 
     expect($manager->driver('acme')->name())->toBe('acme');
 });
 
 it('reports missing or unknown provider settings clearly', function () {
-    config()->set('rehla.automation.providers.meta.phone_number_id', null);
+    config()->set('stepwise.automation.providers.meta.phone_number_id', null);
 
     expect(fn () => app(ProviderManager::class)->driver('meta'))->toThrow(AutomationException::class, 'phone_number_id')
         ->and(fn () => app(ProviderManager::class)->driver('nope'))->toThrow(AutomationException::class, 'nope');

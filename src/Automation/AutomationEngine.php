@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Automation;
+namespace Stepwise\Automation;
 
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
@@ -10,15 +10,15 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Config;
-use Rehla\Enums\StepStatus;
-use Rehla\Exceptions\AutomationException;
-use Rehla\Models\RehlaActivity;
-use Rehla\Models\RehlaFollowUp;
-use Rehla\Models\RehlaStepProgress;
-use Rehla\Models\RehlaTemplate;
-use Rehla\Services\ConsentManager;
-use Rehla\Services\JourneyRegistry;
-use Rehla\Services\WhatsAppLink;
+use Stepwise\Enums\StepStatus;
+use Stepwise\Exceptions\AutomationException;
+use Stepwise\Models\StepwiseActivity;
+use Stepwise\Models\StepwiseFollowUp;
+use Stepwise\Models\StepwiseStepProgress;
+use Stepwise\Models\StepwiseTemplate;
+use Stepwise\Services\ConsentManager;
+use Stepwise\Services\JourneyRegistry;
+use Stepwise\Services\WhatsAppLink;
 
 /**
  * Finds users who match an automation rule, runs the safety guards in
@@ -39,7 +39,7 @@ final class AutomationEngine
         $report = new RunReport($dryRun);
         $now ??= Carbon::now();
 
-        if (! (bool) Config::get('rehla.automation.enabled', false)) {
+        if (! (bool) Config::get('stepwise.automation.enabled', false)) {
             $report->skip('*', '*', 'automation_disabled');
 
             return $report;
@@ -50,17 +50,17 @@ final class AutomationEngine
         }
 
         /** @var class-string<Model> $userModel */
-        $userModel = (string) Config::get('rehla.user_model', 'App\\Models\\User');
+        $userModel = (string) Config::get('stepwise.user_model', 'App\\Models\\User');
 
         if (! class_exists($userModel) || ! is_subclass_of($userModel, Model::class)) {
             return $report;
         }
 
-        $hourly = $this->limit('rehla.automation.limits.per_hour');
-        $daily = $this->limit('rehla.automation.limits.per_day');
+        $hourly = $this->limit('stepwise.automation.limits.per_hour');
+        $daily = $this->limit('stepwise.automation.limits.per_day');
         $usedHour = $this->automaticSince($now->copy()->subHour());
         $usedDay = $this->automaticSince($now->copy()->subDay());
-        $perRun = $this->limit('rehla.automation.limits.per_run');
+        $perRun = $this->limit('stepwise.automation.limits.per_run');
         $queuedThisRun = 0;
 
         foreach ($this->rules->all() as $rule) {
@@ -79,11 +79,11 @@ final class AutomationEngine
             ): bool {
                 $ids = $users->modelKeys();
                 $progress = $this->progressFor($ids, $users->first(), $rule->journey);
-                $activity = RehlaActivity::query()
+                $activity = StepwiseActivity::query()
                     ->where('trackable_type', $users->first()?->getMorphClass())
                     ->whereIn('trackable_id', $ids)
                     ->pluck('last_seen_at', 'trackable_id');
-                $followUps = RehlaFollowUp::query()
+                $followUps = StepwiseFollowUp::query()
                     ->where('trackable_type', $users->first()?->getMorphClass())
                     ->whereIn('trackable_id', $ids)
                     ->get()
@@ -157,7 +157,7 @@ final class AutomationEngine
 
     /**
      * @param  array<int, mixed>  $ids
-     * @return array<int|string, list<RehlaStepProgress>>
+     * @return array<int|string, list<StepwiseStepProgress>>
      */
     private function progressFor(array $ids, ?Model $sample, string $journey): array
     {
@@ -167,7 +167,7 @@ final class AutomationEngine
 
         $out = [];
 
-        foreach (RehlaStepProgress::query()
+        foreach (StepwiseStepProgress::query()
             ->where('trackable_type', $sample->getMorphClass())
             ->whereIn('trackable_id', $ids)
             ->where('journey', $journey)
@@ -182,7 +182,7 @@ final class AutomationEngine
      * Does this user match the rule's condition? Returns the step they are
      * due on and the days figure for templates, or null.
      *
-     * @param  list<RehlaStepProgress>  $rows
+     * @param  list<StepwiseStepProgress>  $rows
      * @return array{step: string|null, days: int}|null
      */
     private function match(Rule $rule, Model $user, array $rows, mixed $lastSeen, CarbonInterface $now): ?array
@@ -260,7 +260,7 @@ final class AutomationEngine
 
     private function registeredAt(Model $user): ?CarbonInterface
     {
-        $value = $user->getAttribute((string) Config::get('rehla.automation.registered_attribute', 'created_at'));
+        $value = $user->getAttribute((string) Config::get('stepwise.automation.registered_attribute', 'created_at'));
 
         return $value instanceof CarbonInterface ? $value : null;
     }
@@ -268,13 +268,13 @@ final class AutomationEngine
     /**
      * The guards, in order. Returns the skip reason, or null to send.
      *
-     * @param  Collection<int, RehlaFollowUp>  $history
+     * @param  Collection<int, StepwiseFollowUp>  $history
      */
     private function guard(Rule $rule, Model $user, $history, CarbonInterface $now): ?string
     {
-        $phone = $user->getAttribute((string) Config::get('rehla.phone_attribute', 'phone'));
+        $phone = $user->getAttribute((string) Config::get('stepwise.phone_attribute', 'phone'));
 
-        if (WhatsAppLink::normalizeNumber(is_string($phone) ? $phone : null, (string) Config::get('rehla.whatsapp.default_country_code', '')) === null) {
+        if (WhatsAppLink::normalizeNumber(is_string($phone) ? $phone : null, (string) Config::get('stepwise.whatsapp.default_country_code', '')) === null) {
             return 'no_phone';
         }
 
@@ -286,19 +286,19 @@ final class AutomationEngine
             return 'quiet_hours';
         }
 
-        $cooldown = $rule->cooldownHours ?? (int) Config::get('rehla.automation.cooldown_hours', 72);
-        $lock = (int) Config::get('rehla.automation.manual_lock_hours', 2);
+        $cooldown = $rule->cooldownHours ?? (int) Config::get('stepwise.automation.cooldown_hours', 72);
+        $lock = (int) Config::get('stepwise.automation.manual_lock_hours', 2);
 
         foreach ($history as $row) {
-            if ($row->status === RehlaFollowUp::STATUS_QUEUED && $row->source === RehlaFollowUp::SOURCE_AUTOMATION) {
+            if ($row->status === StepwiseFollowUp::STATUS_QUEUED && $row->source === StepwiseFollowUp::SOURCE_AUTOMATION) {
                 return 'already_queued';
             }
 
-            if ($row->status === RehlaFollowUp::STATUS_SENT && $row->created_at->gt($now->copy()->subHours($cooldown))) {
+            if ($row->status === StepwiseFollowUp::STATUS_SENT && $row->created_at->gt($now->copy()->subHours($cooldown))) {
                 return 'cooldown';
             }
 
-            if ($row->status === RehlaFollowUp::STATUS_OPENED && $row->created_at->gt($now->copy()->subHours($lock))) {
+            if ($row->status === StepwiseFollowUp::STATUS_OPENED && $row->created_at->gt($now->copy()->subHours($lock))) {
                 return 'manual_lock';
             }
         }
@@ -311,29 +311,29 @@ final class AutomationEngine
     }
 
     /**
-     * @param  Collection<int, RehlaFollowUp>  $history
+     * @param  Collection<int, StepwiseFollowUp>  $history
      */
     private function previousSends(Rule $rule, $history): int
     {
         return $history->filter(
-            fn (RehlaFollowUp $row): bool => $row->source === RehlaFollowUp::SOURCE_AUTOMATION
+            fn (StepwiseFollowUp $row): bool => $row->source === StepwiseFollowUp::SOURCE_AUTOMATION
                 && str_starts_with((string) $row->idempotency_key, $rule->key.':')
-                && ! in_array($row->status, [RehlaFollowUp::STATUS_CANCELLED, RehlaFollowUp::STATUS_FAILED], true),
+                && ! in_array($row->status, [StepwiseFollowUp::STATUS_CANCELLED, StepwiseFollowUp::STATUS_FAILED], true),
         )->count();
     }
 
     private function inQuietHours(Model $user, CarbonInterface $now): bool
     {
-        $start = Config::get('rehla.automation.quiet_hours.start', '21:00');
-        $end = Config::get('rehla.automation.quiet_hours.end', '09:00');
+        $start = Config::get('stepwise.automation.quiet_hours.start', '21:00');
+        $end = Config::get('stepwise.automation.quiet_hours.end', '09:00');
 
         if (! is_string($start) || ! is_string($end) || $start === $end) {
             return false;
         }
 
-        $configured = Config::get('rehla.automation.quiet_hours.timezone');
+        $configured = Config::get('stepwise.automation.quiet_hours.timezone');
         $timezone = is_string($configured) && $configured !== '' ? $configured : (string) Config::get('app.timezone', 'UTC');
-        $attribute = Config::get('rehla.automation.quiet_hours.user_timezone_attribute');
+        $attribute = Config::get('stepwise.automation.quiet_hours.user_timezone_attribute');
 
         if (is_string($attribute) && $attribute !== '') {
             $own = $user->getAttribute($attribute);
@@ -356,7 +356,7 @@ final class AutomationEngine
      */
     private function values(Rule $rule, Model $user, array $match): array
     {
-        $name = $user->getAttribute((string) Config::get('rehla.name_attribute', 'name'));
+        $name = $user->getAttribute((string) Config::get('stepwise.name_attribute', 'name'));
         $step = $match['step'];
 
         return [
@@ -373,7 +373,7 @@ final class AutomationEngine
         $text = $rule->message;
 
         if ($text === null && $rule->templateId !== null) {
-            $text = RehlaTemplate::query()->find($rule->templateId)?->content;
+            $text = StepwiseTemplate::query()->find($rule->templateId)?->content;
         }
 
         $text ??= '';
@@ -412,17 +412,17 @@ final class AutomationEngine
     /** A queued row whose job never ran (lost queue, stopped worker) would block the user forever. */
     private function cancelStale(CarbonInterface $now): void
     {
-        $hours = (int) Config::get('rehla.automation.stale_queued_hours', 24);
+        $hours = (int) Config::get('stepwise.automation.stale_queued_hours', 24);
 
         if ($hours < 1) {
             return;
         }
 
-        RehlaFollowUp::query()
-            ->where('source', RehlaFollowUp::SOURCE_AUTOMATION)
-            ->where('status', RehlaFollowUp::STATUS_QUEUED)
+        StepwiseFollowUp::query()
+            ->where('source', StepwiseFollowUp::SOURCE_AUTOMATION)
+            ->where('status', StepwiseFollowUp::STATUS_QUEUED)
             ->where('created_at', '<', $now->copy()->subHours($hours))
-            ->update(['status' => RehlaFollowUp::STATUS_CANCELLED, 'skip_reason' => 'stale']);
+            ->update(['status' => StepwiseFollowUp::STATUS_CANCELLED, 'skip_reason' => 'stale']);
     }
 
     private function limit(string $key): ?int
@@ -434,9 +434,9 @@ final class AutomationEngine
 
     private function automaticSince(CarbonInterface $since): int
     {
-        return RehlaFollowUp::query()
-            ->where('source', RehlaFollowUp::SOURCE_AUTOMATION)
-            ->whereNotIn('status', [RehlaFollowUp::STATUS_CANCELLED])
+        return StepwiseFollowUp::query()
+            ->where('source', StepwiseFollowUp::SOURCE_AUTOMATION)
+            ->whereNotIn('status', [StepwiseFollowUp::STATUS_CANCELLED])
             ->where('created_at', '>=', $since)
             ->count();
     }

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', __('rehla::rehla.panel_title'))</title>
+    <title>@yield('title', __('stepwise::stepwise.panel_title'))</title>
     <style>
         :root { color-scheme: light; }
         * { box-sizing: border-box; }
@@ -58,11 +58,11 @@
 </head>
 <body>
 <header>
-    <strong>{{ __('rehla::rehla.panel_title') }}</strong>
-    <a href="{{ route('rehla.dashboard') }}">{{ __('rehla::rehla.nav_dashboard') }}</a>
-    <a href="{{ route('rehla.templates.index') }}">{{ __('rehla::rehla.nav_templates') }}</a>
-    @if(config('rehla.panel.automation_tab', true))
-        <a href="{{ route('rehla.automation.index') }}">{{ __('rehla::rehla.nav_automation') }}</a>
+    <strong>{{ __('stepwise::stepwise.panel_title') }}</strong>
+    <a href="{{ route('stepwise.dashboard') }}">{{ __('stepwise::stepwise.nav_dashboard') }}</a>
+    <a href="{{ route('stepwise.templates.index') }}">{{ __('stepwise::stepwise.nav_templates') }}</a>
+    @if(config('stepwise.panel.automation_tab', true))
+        <a href="{{ route('stepwise.automation.index') }}">{{ __('stepwise::stepwise.nav_automation') }}</a>
     @endif
 </header>
 <main>

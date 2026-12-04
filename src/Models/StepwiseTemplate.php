@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Models;
+namespace Stepwise\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Rehla\Enums\TemplateType;
+use Stepwise\Enums\TemplateType;
 
 /**
  * @property int $id
@@ -15,9 +15,9 @@ use Rehla\Enums\TemplateType;
  * @property string|null $step
  * @property TemplateType $type
  */
-final class RehlaTemplate extends Model
+final class StepwiseTemplate extends Model
 {
-    protected $table = 'rehla_templates';
+    protected $table = 'stepwise_templates';
 
     /** @var list<string> */
     protected $fillable = [

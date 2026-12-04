@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Http\Controllers;
+namespace Stepwise\Http\Controllers;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -11,12 +11,12 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Validation\Rule as ValidationRule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-use Rehla\Automation\AutomationEngine;
-use Rehla\Automation\Rule;
-use Rehla\Automation\RuleRepository;
-use Rehla\Models\RehlaAutomationRule;
-use Rehla\Models\RehlaFollowUp;
-use Rehla\Services\JourneyRegistry;
+use Stepwise\Automation\AutomationEngine;
+use Stepwise\Automation\Rule;
+use Stepwise\Automation\RuleRepository;
+use Stepwise\Models\StepwiseAutomationRule;
+use Stepwise\Models\StepwiseFollowUp;
+use Stepwise\Services\JourneyRegistry;
 
 /**
  * The Automation tab: rules (database ones are editable, config ones are
@@ -28,55 +28,55 @@ final class AutomationRuleController
 
     public function index(RuleRepository $repository): View
     {
-        return view('rehla::automation.index', [
-            'dbRules' => RehlaAutomationRule::query()->orderBy('id')->get(),
+        return view('stepwise::automation.index', [
+            'dbRules' => StepwiseAutomationRule::query()->orderBy('id')->get(),
             'configRules' => array_values(array_filter($repository->all(), static fn (Rule $r): bool => $r->id === null)),
-            'history' => RehlaFollowUp::query()
-                ->where('source', RehlaFollowUp::SOURCE_AUTOMATION)
+            'history' => StepwiseFollowUp::query()
+                ->where('source', StepwiseFollowUp::SOURCE_AUTOMATION)
                 ->latest('id')
                 ->limit(50)
                 ->get(),
-            'automationEnabled' => (bool) Config::get('rehla.automation.enabled', false),
-            'provider' => (string) Config::get('rehla.automation.provider', 'log'),
+            'automationEnabled' => (bool) Config::get('stepwise.automation.enabled', false),
+            'provider' => (string) Config::get('stepwise.automation.provider', 'log'),
         ]);
     }
 
     public function create(): View
     {
-        return view('rehla::automation.create');
+        return view('stepwise::automation.create');
     }
 
     public function store(Request $request, JourneyRegistry $journeys): RedirectResponse
     {
-        RehlaAutomationRule::query()->create($this->validated($request, $journeys));
+        StepwiseAutomationRule::query()->create($this->validated($request, $journeys));
 
-        return redirect()->route('rehla.automation.index');
+        return redirect()->route('stepwise.automation.index');
     }
 
-    public function edit(RehlaAutomationRule $rule): View
+    public function edit(StepwiseAutomationRule $rule): View
     {
-        return view('rehla::automation.edit', ['rule' => $rule]);
+        return view('stepwise::automation.edit', ['rule' => $rule]);
     }
 
-    public function update(Request $request, RehlaAutomationRule $rule, JourneyRegistry $journeys): RedirectResponse
+    public function update(Request $request, StepwiseAutomationRule $rule, JourneyRegistry $journeys): RedirectResponse
     {
         $rule->update($this->validated($request, $journeys));
 
-        return redirect()->route('rehla.automation.index');
+        return redirect()->route('stepwise.automation.index');
     }
 
-    public function toggle(RehlaAutomationRule $rule): RedirectResponse
+    public function toggle(StepwiseAutomationRule $rule): RedirectResponse
     {
         $rule->update(['enabled' => ! $rule->enabled]);
 
-        return redirect()->route('rehla.automation.index');
+        return redirect()->route('stepwise.automation.index');
     }
 
-    public function destroy(RehlaAutomationRule $rule): RedirectResponse
+    public function destroy(StepwiseAutomationRule $rule): RedirectResponse
     {
         $rule->delete();
 
-        return redirect()->route('rehla.automation.index');
+        return redirect()->route('stepwise.automation.index');
     }
 
     /** Dry run of one rule: who would be messaged now, and why others are skipped. */
@@ -84,8 +84,8 @@ final class AutomationRuleController
     {
         $report = $engine->run(true, $key);
         /** @var class-string<Model> $userModel */
-        $userModel = (string) Config::get('rehla.user_model', 'App\\Models\\User');
-        $nameAttribute = (string) Config::get('rehla.name_attribute', 'name');
+        $userModel = (string) Config::get('stepwise.user_model', 'App\\Models\\User');
+        $nameAttribute = (string) Config::get('stepwise.name_attribute', 'name');
         $shown = array_slice($report->sends, 0, 50);
         $names = [];
 
@@ -96,7 +96,7 @@ final class AutomationRuleController
             }
         }
 
-        return view('rehla::automation.preview', [
+        return view('stepwise::automation.preview', [
             'key' => $key,
             'report' => $report,
             'shown' => $shown,
@@ -119,7 +119,7 @@ final class AutomationRuleController
             'condition' => ['required', ValidationRule::in(Rule::CONDITIONS)],
             'after_value' => ['required', 'integer', 'min:1', 'max:100000'],
             'after_unit' => ['required', ValidationRule::in(array_keys(self::UNITS))],
-            'template_id' => ['nullable', 'integer', 'exists:rehla_templates,id'],
+            'template_id' => ['nullable', 'integer', 'exists:stepwise_templates,id'],
             'message' => ['nullable', 'string', 'max:5000'],
             'cooldown_hours' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'max_sends_per_user' => ['required', 'integer', 'min:1', 'max:100'],
@@ -133,18 +133,18 @@ final class AutomationRuleController
         $step = isset($data['step']) && $data['step'] !== '' ? (string) $data['step'] : null;
 
         if (! $journeys->exists($journey)) {
-            throw ValidationException::withMessages(['journey' => __('rehla::rehla.validation.unknown_journey')]);
+            throw ValidationException::withMessages(['journey' => __('stepwise::stepwise.validation.unknown_journey')]);
         }
 
         if ($step !== null && ! $journeys->hasStep($journey, $step)) {
-            throw ValidationException::withMessages(['step' => __('rehla::rehla.validation.unknown_step')]);
+            throw ValidationException::withMessages(['step' => __('stepwise::stepwise.validation.unknown_step')]);
         }
 
         $templateId = isset($data['template_id']) && $data['template_id'] !== '' ? (int) $data['template_id'] : null;
         $message = isset($data['message']) && trim((string) $data['message']) !== '' ? (string) $data['message'] : null;
 
         if ($templateId === null && $message === null) {
-            throw ValidationException::withMessages(['message' => __('rehla::rehla.automation.needs_message')]);
+            throw ValidationException::withMessages(['message' => __('stepwise::stepwise.automation.needs_message')]);
         }
 
         $providerTemplate = null;

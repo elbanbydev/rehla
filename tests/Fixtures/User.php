@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Tests\Fixtures;
+namespace Stepwise\Tests\Fixtures;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
 

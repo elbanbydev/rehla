@@ -2,55 +2,55 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Http\Controllers;
+namespace Stepwise\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-use Rehla\Enums\TemplateType;
-use Rehla\Models\RehlaTemplate;
-use Rehla\Services\JourneyRegistry;
+use Stepwise\Enums\TemplateType;
+use Stepwise\Models\StepwiseTemplate;
+use Stepwise\Services\JourneyRegistry;
 
 final class TemplateController
 {
     public function index(): View
     {
-        return view('rehla::templates.index', [
-            'templates' => RehlaTemplate::query()->orderBy('journey')->orderBy('step')->orderBy('title')->get(),
+        return view('stepwise::templates.index', [
+            'templates' => StepwiseTemplate::query()->orderBy('journey')->orderBy('step')->orderBy('title')->get(),
         ]);
     }
 
     public function create(): View
     {
-        return view('rehla::templates.create');
+        return view('stepwise::templates.create');
     }
 
     public function store(Request $request, JourneyRegistry $journeys): RedirectResponse
     {
-        RehlaTemplate::query()->create($this->validated($request, $journeys));
+        StepwiseTemplate::query()->create($this->validated($request, $journeys));
 
-        return redirect()->route('rehla.templates.index');
+        return redirect()->route('stepwise.templates.index');
     }
 
-    public function edit(RehlaTemplate $template): View
+    public function edit(StepwiseTemplate $template): View
     {
-        return view('rehla::templates.edit', ['template' => $template]);
+        return view('stepwise::templates.edit', ['template' => $template]);
     }
 
-    public function update(Request $request, RehlaTemplate $template, JourneyRegistry $journeys): RedirectResponse
+    public function update(Request $request, StepwiseTemplate $template, JourneyRegistry $journeys): RedirectResponse
     {
         $template->update($this->validated($request, $journeys));
 
-        return redirect()->route('rehla.templates.index');
+        return redirect()->route('stepwise.templates.index');
     }
 
-    public function destroy(RehlaTemplate $template): RedirectResponse
+    public function destroy(StepwiseTemplate $template): RedirectResponse
     {
         $template->delete();
 
-        return redirect()->route('rehla.templates.index');
+        return redirect()->route('stepwise.templates.index');
     }
 
     /**
@@ -73,16 +73,16 @@ final class TemplateController
         $step = isset($data['step']) && $data['step'] !== '' ? $data['step'] : null;
 
         if ($journey !== null && ! $journeys->exists($journey)) {
-            throw ValidationException::withMessages(['journey' => __('rehla::rehla.validation.unknown_journey')]);
+            throw ValidationException::withMessages(['journey' => __('stepwise::stepwise.validation.unknown_journey')]);
         }
 
         if ($step !== null) {
             if ($journey === null) {
-                throw ValidationException::withMessages(['step' => __('rehla::rehla.validation.step_needs_journey')]);
+                throw ValidationException::withMessages(['step' => __('stepwise::stepwise.validation.step_needs_journey')]);
             }
 
             if (! $journeys->hasStep($journey, $step)) {
-                throw ValidationException::withMessages(['step' => __('rehla::rehla.validation.unknown_step')]);
+                throw ValidationException::withMessages(['step' => __('stepwise::stepwise.validation.unknown_step')]);
             }
         }
 

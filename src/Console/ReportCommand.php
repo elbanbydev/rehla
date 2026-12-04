@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Console;
+namespace Stepwise\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
-use Rehla\Enums\StepStatus;
-use Rehla\Models\RehlaStepProgress;
-use Rehla\Services\JourneyRegistry;
+use Stepwise\Enums\StepStatus;
+use Stepwise\Models\StepwiseStepProgress;
+use Stepwise\Services\JourneyRegistry;
 
 final class ReportCommand extends Command
 {
     /** @var string */
-    protected $signature = 'rehla:report {journey? : Limit the report to one journey key}';
+    protected $signature = 'stepwise:report {journey? : Limit the report to one journey key}';
 
     /** @var string */
     protected $description = 'Show how many users completed, started or never started each journey step.';
@@ -32,7 +32,7 @@ final class ReportCommand extends Command
         }
 
         /** @var class-string<Model> $userModel */
-        $userModel = (string) config('rehla.user_model', 'App\\Models\\User');
+        $userModel = (string) config('stepwise.user_model', 'App\\Models\\User');
         $totalUsers = class_exists($userModel) && is_subclass_of($userModel, Model::class)
             ? (int) $userModel::query()->count()
             : 0;
@@ -40,7 +40,7 @@ final class ReportCommand extends Command
         foreach ($keys as $journey) {
             $this->info($journeys->label($journey)." ({$journey}) — {$totalUsers} users");
 
-            $rows = RehlaStepProgress::query()
+            $rows = StepwiseStepProgress::query()
                 ->where('journey', $journey)
                 ->get(['step', 'status', 'trackable_type', 'trackable_id']);
 

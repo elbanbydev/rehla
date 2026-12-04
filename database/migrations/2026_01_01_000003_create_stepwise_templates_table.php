@@ -10,7 +10,12 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('rehla_templates', function (Blueprint $table): void {
+        // Already there: an install upgraded from the former Rehla package.
+        if (Schema::hasTable('stepwise_templates')) {
+            return;
+        }
+
+        Schema::create('stepwise_templates', function (Blueprint $table): void {
             $table->id();
             $table->string('title');
             $table->text('content');
@@ -19,12 +24,12 @@ return new class extends Migration
             $table->string('type', 24);
             $table->timestamps();
 
-            $table->index(['journey', 'step', 'type'], 'rehla_templates_lookup');
+            $table->index(['journey', 'step', 'type'], 'stepwise_templates_lookup');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('rehla_templates');
+        Schema::dropIfExists('stepwise_templates');
     }
 };

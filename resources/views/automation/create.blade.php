@@ -1,12 +1,12 @@
-@extends('rehla::layout')
+@extends('stepwise::layout')
 
-@section('title', __('rehla::rehla.automation.create'))
+@section('title', __('stepwise::stepwise.automation.create'))
 
 @section('content')
-    <h1>{{ __('rehla::rehla.automation.create') }}</h1>
-    <form method="post" action="{{ route('rehla.automation.store') }}">
+    <h1>{{ __('stepwise::stepwise.automation.create') }}</h1>
+    <form method="post" action="{{ route('stepwise.automation.store') }}">
         @csrf
-        @include('rehla::automation._form')
-        <button type="submit" class="btn">{{ __('rehla::rehla.templates.save') }}</button>
+        @include('stepwise::automation._form')
+        <button type="submit" class="btn">{{ __('stepwise::stepwise.templates.save') }}</button>
     </form>
 @endsection

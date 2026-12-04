@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Services;
+namespace Stepwise\Services;
 
 use Illuminate\Database\Eloquent\Model;
-use Rehla\Data\UserProgress;
-use Rehla\Enums\StepStatus;
-use Rehla\Models\RehlaStepProgress;
+use Stepwise\Data\UserProgress;
+use Stepwise\Enums\StepStatus;
+use Stepwise\Models\StepwiseStepProgress;
 
 /**
  * Reads journey state as the three panel columns: completed, started but
@@ -21,7 +21,7 @@ final class ProgressQuery
 
     public function summarize(Model $user, string $journey): UserProgress
     {
-        $rows = RehlaStepProgress::query()
+        $rows = StepwiseStepProgress::query()
             ->whereMorphedTo('trackable', $user)
             ->where('journey', $journey)
             ->get(['step', 'status']);
@@ -49,7 +49,7 @@ final class ProgressQuery
         }
 
         if ($ids !== [] && $type !== null) {  // @phpstan-ignore notIdentical.alwaysTrue (ids non-empty implies the loop ran and set $type)
-            $rows = RehlaStepProgress::query()
+            $rows = StepwiseStepProgress::query()
                 ->where('trackable_type', $type)
                 ->whereIn('trackable_id', $ids)
                 ->where('journey', $journey)
@@ -70,7 +70,7 @@ final class ProgressQuery
     }
 
     /**
-     * @param  array<int, RehlaStepProgress>  $rows
+     * @param  array<int, StepwiseStepProgress>  $rows
      */
     private function summarizeRows(string $journey, array $rows): UserProgress
     {

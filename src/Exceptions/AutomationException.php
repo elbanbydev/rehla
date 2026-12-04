@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Exceptions;
+namespace Stepwise\Exceptions;
 
-final class AutomationException extends RehlaException
+final class AutomationException extends StepwiseException
 {
     public static function disabled(): self
     {
-        return new self('Rehla automation is disabled. Set rehla.automation.enabled to true.');
+        return new self('Stepwise automation is disabled. Set stepwise.automation.enabled to true.');
     }
 
     public static function noPhone(): self
@@ -23,17 +23,17 @@ final class AutomationException extends RehlaException
 
     public static function unknownProvider(string $name): self
     {
-        return new self("Rehla automation provider [{$name}] is not configured.");
+        return new self("Stepwise automation provider [{$name}] is not configured.");
     }
 
     public static function unknownDriver(string $driver): self
     {
-        return new self("Rehla automation driver [{$driver}] is not available.");
+        return new self("Stepwise automation driver [{$driver}] is not available.");
     }
 
     public static function missingSetting(string $provider, string $key): self
     {
-        return new self("Rehla provider [{$provider}] needs the setting [{$key}].");
+        return new self("Stepwise provider [{$provider}] needs the setting [{$key}].");
     }
 
     public static function unsafeUrl(string $reason): self

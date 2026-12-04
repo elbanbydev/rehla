@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Models;
+namespace Stepwise\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -18,13 +18,13 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @property string|null $source
  * @property string|null $evidence
  */
-final class RehlaConsent extends Model
+final class StepwiseConsent extends Model
 {
     public const OPTED_IN = 'opted_in';
 
     public const OPTED_OUT = 'opted_out';
 
-    protected $table = 'rehla_consents';
+    protected $table = 'stepwise_consents';
 
     /** @var list<string> */
     protected $fillable = ['trackable_type', 'trackable_id', 'channel', 'status', 'source', 'evidence'];

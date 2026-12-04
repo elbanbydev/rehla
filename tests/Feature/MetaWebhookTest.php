@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-use Rehla\Facades\Rehla;
-use Rehla\Models\RehlaFollowUp;
+use Stepwise\Facades\Stepwise;
+use Stepwise\Models\StepwiseFollowUp;
 
 function signedPost(object $test, array $payload, ?string $secret = 'shh')
 {
     $body = json_encode($payload);
     $sig = 'sha256='.hash_hmac('sha256', (string) $body, (string) $secret);
 
-    return $test->call('POST', '/rehla/webhooks/meta', [], [], [], [
+    return $test->call('POST', '/stepwise/webhooks/meta', [], [], [], [
         'CONTENT_TYPE' => 'application/json',
         'HTTP_X_HUB_SIGNATURE_256' => $sig,
     ], (string) $body);
@@ -26,9 +26,9 @@ function statusPayload(string $id, string $status, array $extra = []): array
     return ['entry' => [['changes' => [['value' => ['statuses' => [['id' => $id, 'status' => $status] + $extra]]]]]]];
 }
 
-function sentRow(object $user, string $wamid): RehlaFollowUp
+function sentRow(object $user, string $wamid): StepwiseFollowUp
 {
-    $row = RehlaFollowUp::query()->create([
+    $row = StepwiseFollowUp::query()->create([
         'trackable_type' => $user::class, 'trackable_id' => $user->id, 'message' => 'hi',
         'status' => 'sent', 'source' => 'automation', 'provider_message_id' => $wamid,
     ]);
@@ -37,15 +37,15 @@ function sentRow(object $user, string $wamid): RehlaFollowUp
 }
 
 it('answers the subscription handshake only with the right token', function () {
-    $this->get('/rehla/webhooks/meta?hub_mode=subscribe&hub_verify_token=vt&hub_challenge=1234')
+    $this->get('/stepwise/webhooks/meta?hub_mode=subscribe&hub_verify_token=vt&hub_challenge=1234')
         ->assertOk()->assertSee('1234');
 
-    $this->get('/rehla/webhooks/meta?hub_mode=subscribe&hub_verify_token=bad&hub_challenge=1234')
+    $this->get('/stepwise/webhooks/meta?hub_mode=subscribe&hub_verify_token=bad&hub_challenge=1234')
         ->assertForbidden();
 });
 
 it('rejects an unsigned or wrongly signed post', function () {
-    $this->postJson('/rehla/webhooks/meta', inbound('201070645696', 'STOP'))->assertForbidden();
+    $this->postJson('/stepwise/webhooks/meta', inbound('201070645696', 'STOP'))->assertForbidden();
     signedPost($this, inbound('201070645696', 'STOP'), 'wrong')->assertForbidden();
 });
 
@@ -54,7 +54,7 @@ it('opts a user out on an English STOP and an Arabic keyword', function (string 
 
     signedPost($this, inbound('201070645696', $word))->assertOk();
 
-    expect(Rehla::consent()->isOptedOut($user))->toBeTrue();
+    expect(Stepwise::consent()->isOptedOut($user))->toBeTrue();
 })->with(['STOP', ' Stop! ', 'إيقاف', 'ايقاف']);
 
 it('ignores ordinary replies and unknown numbers', function () {
@@ -63,17 +63,17 @@ it('ignores ordinary replies and unknown numbers', function () {
     signedPost($this, inbound('201070645696', 'thanks, please stop by tomorrow'))->assertOk();
     signedPost($this, inbound('201999999999', 'STOP'))->assertOk();
 
-    expect(Rehla::consent()->status($user))->toBeNull();
+    expect(Stepwise::consent()->status($user))->toBeNull();
 });
 
 it('opts back in on a configured start keyword', function () {
-    config()->set('rehla.webhooks.start_keywords', ['start']);
+    config()->set('stepwise.webhooks.start_keywords', ['start']);
     $user = $this->makeUser(['phone' => '01070645696']);
-    Rehla::consent()->optOut($user);
+    Stepwise::consent()->optOut($user);
 
     signedPost($this, inbound('201070645696', 'START'))->assertOk();
 
-    expect(Rehla::consent()->status($user))->toBe('opted_in');
+    expect(Stepwise::consent()->status($user))->toBe('opted_in');
 });
 
 it('moves delivery status forward and never backwards', function () {
