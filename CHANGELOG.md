@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v0.6.0 - 2026-12-04
+
+Breaking rename: **Rehla is now Stepwise** (`elbanbydev/stepwise`). Behavior is unchanged; only names changed. Existing installs keep their data through an upgrade migration.
+
 ### Changed (breaking: renamed from Rehla to Stepwise)
 The package is now **Stepwise** (`elbanbydev/stepwise`). Everything that carried the old name changed:
 
