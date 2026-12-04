@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Automation;
+namespace Stepwise\Automation;
 
 use Closure;
-use Rehla\Automation\Providers\HttpProvider;
-use Rehla\Automation\Providers\LogProvider;
-use Rehla\Automation\Providers\MetaCloudProvider;
-use Rehla\Contracts\WhatsAppProvider;
-use Rehla\Exceptions\AutomationException;
+use Stepwise\Automation\Providers\HttpProvider;
+use Stepwise\Automation\Providers\LogProvider;
+use Stepwise\Automation\Providers\MetaCloudProvider;
+use Stepwise\Contracts\WhatsAppProvider;
+use Stepwise\Exceptions\AutomationException;
 
 final class ProviderManager
 {
@@ -21,7 +21,7 @@ final class ProviderManager
 
     /**
      * Register your own driver, then name it in
-     * rehla.automation.providers.<name>.driver.
+     * stepwise.automation.providers.<name>.driver.
      *
      * @param  Closure(array<string, mixed>): WhatsAppProvider  $factory
      */
@@ -33,7 +33,7 @@ final class ProviderManager
 
     public function defaultName(): string
     {
-        return (string) config('rehla.automation.provider', 'log');
+        return (string) config('stepwise.automation.provider', 'log');
     }
 
     public function driver(?string $name = null): WhatsAppProvider
@@ -46,7 +46,7 @@ final class ProviderManager
     private function build(string $name): WhatsAppProvider
     {
         /** @var array<string, mixed>|null $config */
-        $config = config("rehla.automation.providers.{$name}");
+        $config = config("stepwise.automation.providers.{$name}");
 
         if (! is_array($config)) {
             throw AutomationException::unknownProvider($name);

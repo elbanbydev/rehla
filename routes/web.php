@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
-use Rehla\Http\Controllers\AutomationRuleController;
-use Rehla\Http\Controllers\DashboardController;
-use Rehla\Http\Controllers\FollowUpController;
-use Rehla\Http\Controllers\TemplateController;
+use Stepwise\Http\Controllers\AutomationRuleController;
+use Stepwise\Http\Controllers\DashboardController;
+use Stepwise\Http\Controllers\FollowUpController;
+use Stepwise\Http\Controllers\TemplateController;
 
 Route::get('/', DashboardController::class)->name('dashboard');
 Route::post('/follow-ups', [FollowUpController::class, 'store'])->name('follow-ups.store');
@@ -19,7 +19,7 @@ Route::get('/templates/{template}/edit', [TemplateController::class, 'edit'])->n
 Route::put('/templates/{template}', [TemplateController::class, 'update'])->name('templates.update');
 Route::delete('/templates/{template}', [TemplateController::class, 'destroy'])->name('templates.destroy');
 
-if ((bool) config('rehla.panel.automation_tab', true)) {
+if ((bool) config('stepwise.panel.automation_tab', true)) {
     Route::get('/automation', [AutomationRuleController::class, 'index'])->name('automation.index');
     Route::get('/automation/rules/create', [AutomationRuleController::class, 'create'])->name('automation.create');
     Route::post('/automation/rules', [AutomationRuleController::class, 'store'])->name('automation.store');

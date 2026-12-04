@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Events;
+namespace Stepwise\Events;
 
 use Illuminate\Database\Eloquent\Model;
 

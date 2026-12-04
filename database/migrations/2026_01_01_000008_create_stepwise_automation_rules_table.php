@@ -10,7 +10,12 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('rehla_automation_rules', function (Blueprint $table): void {
+        // Already there: an install upgraded from the former Rehla package.
+        if (Schema::hasTable('stepwise_automation_rules')) {
+            return;
+        }
+
+        Schema::create('stepwise_automation_rules', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
             $table->boolean('enabled')->default(true);
@@ -26,12 +31,12 @@ return new class extends Migration
             $table->string('created_by')->nullable();
             $table->timestamps();
 
-            $table->index(['enabled', 'journey'], 'rehla_rules_enabled_journey');
+            $table->index(['enabled', 'journey'], 'stepwise_rules_enabled_journey');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('rehla_automation_rules');
+        Schema::dropIfExists('stepwise_automation_rules');
     }
 };

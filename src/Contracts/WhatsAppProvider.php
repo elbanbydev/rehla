@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Contracts;
+namespace Stepwise\Contracts;
 
-use Rehla\Automation\OutboundMessage;
-use Rehla\Automation\SendResult;
+use Stepwise\Automation\OutboundMessage;
+use Stepwise\Automation\SendResult;
 
 /**
  * A service that can deliver one WhatsApp message. Implementations must not

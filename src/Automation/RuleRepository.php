@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Automation;
+namespace Stepwise\Automation;
 
 use Illuminate\Support\Facades\Config;
 use InvalidArgumentException;
-use Rehla\Models\RehlaAutomationRule;
+use Stepwise\Models\StepwiseAutomationRule;
 use Throwable;
 
 /**
@@ -20,7 +20,7 @@ final class RuleRepository
     {
         $rules = [];
 
-        foreach ((array) Config::get('rehla.automation.rules', []) as $key => $data) {
+        foreach ((array) Config::get('stepwise.automation.rules', []) as $key => $data) {
             if (! is_array($data) || ($data['enabled'] ?? true) === false) {
                 continue;
             }
@@ -33,7 +33,7 @@ final class RuleRepository
         }
 
         try {
-            foreach (RehlaAutomationRule::query()->where('enabled', true)->orderBy('id')->get() as $model) {
+            foreach (StepwiseAutomationRule::query()->where('enabled', true)->orderBy('id')->get() as $model) {
                 $rules[] = Rule::fromModel($model);
             }
         } catch (Throwable) {

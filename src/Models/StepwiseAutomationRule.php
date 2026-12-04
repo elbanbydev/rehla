@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Models;
+namespace Stepwise\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
@@ -21,9 +21,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $max_sends_per_user
  * @property string|null $created_by
  */
-final class RehlaAutomationRule extends Model
+final class StepwiseAutomationRule extends Model
 {
-    protected $table = 'rehla_automation_rules';
+    protected $table = 'stepwise_automation_rules';
 
     /** @var list<string> */
     protected $fillable = [

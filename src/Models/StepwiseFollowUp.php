@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Models;
+namespace Stepwise\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -38,9 +38,9 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $sent_at
  * @property Carbon $created_at
  */
-final class RehlaFollowUp extends Model
+final class StepwiseFollowUp extends Model
 {
-    protected $table = 'rehla_follow_ups';
+    protected $table = 'stepwise_follow_ups';
 
     /** @var list<string> */
     protected $fillable = [

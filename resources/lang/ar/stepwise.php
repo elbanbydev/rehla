@@ -20,7 +20,7 @@ return [
     'last_visit' => 'آخر زيارة',
     'last_followup' => 'آخر متابعة',
     'never_followup' => 'لسه',
-    'missing_tables' => 'جداول Rehla مش موجودة. شغّل: php artisan rehla:install',
+    'missing_tables' => 'جداول Stepwise مش موجودة. شغّل: php artisan stepwise:install',
     'confirm' => [
         'question' => 'بعتّها فعلاً على واتساب؟',
         'actual_text' => 'النص اللي بعتّه فعلاً',
@@ -86,7 +86,7 @@ return [
         'encourage_start' => 'تشجيع على بدء الخطوة',
     ],
     'validation' => [
-        'unknown_journey' => 'هذه الرحلة غير معرّفة في إعدادات rehla.journeys.',
+        'unknown_journey' => 'هذه الرحلة غير معرّفة في إعدادات stepwise.journeys.',
         'opted_out' => 'المستخدم ده طلب إيقاف رسائل واتساب.',
         'unknown_user' => 'هذا المستخدم غير موجود.',
         'unknown_step' => 'هذه الخطوة غير معرّفة في الرحلة المختارة.',
@@ -119,7 +119,7 @@ return [
         'empty' => 'مفيش قواعد لسه.',
         'no_history' => 'مفيش رسائل تلقائية لسه.',
         'confirm_delete' => 'تمسح القاعدة دي؟',
-        'disabled_notice' => 'الأتمتة مقفولة (rehla.automation.enabled). القواعد محفوظة بس مفيش حاجة هتتبعت.',
+        'disabled_notice' => 'الأتمتة مقفولة (stepwise.automation.enabled). القواعد محفوظة بس مفيش حاجة هتتبعت.',
         'provider_hint' => 'المزوّد: :provider',
         'any_step' => 'الخطوة المستحقة عليه',
         'after' => 'بعد',

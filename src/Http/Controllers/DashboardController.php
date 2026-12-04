@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Http\Controllers;
+namespace Stepwise\Http\Controllers;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -10,15 +10,15 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
-use Rehla\Exceptions\ConfigurationException;
-use Rehla\Models\RehlaActivity;
-use Rehla\Models\RehlaFollowUp;
-use Rehla\Models\RehlaTemplate;
-use Rehla\Services\ConsentManager;
-use Rehla\Services\JourneyRegistry;
-use Rehla\Services\ProgressQuery;
-use Rehla\Services\TemplateSuggester;
-use Rehla\Services\WhatsAppLink;
+use Stepwise\Exceptions\ConfigurationException;
+use Stepwise\Models\StepwiseActivity;
+use Stepwise\Models\StepwiseFollowUp;
+use Stepwise\Models\StepwiseTemplate;
+use Stepwise\Services\ConsentManager;
+use Stepwise\Services\JourneyRegistry;
+use Stepwise\Services\ProgressQuery;
+use Stepwise\Services\TemplateSuggester;
+use Stepwise\Services\WhatsAppLink;
 
 final class DashboardController
 {
@@ -28,7 +28,7 @@ final class DashboardController
         ProgressQuery $progress,
         TemplateSuggester $suggester,
     ): View {
-        abort_unless(Schema::hasTable('rehla_step_progress'), 503, __('rehla::rehla.missing_tables'));
+        abort_unless(Schema::hasTable('stepwise_step_progress'), 503, __('stepwise::stepwise.missing_tables'));
 
         $validated = $request->validate([
             'journey' => ['nullable', 'string', 'max:100'],
@@ -44,7 +44,7 @@ final class DashboardController
         $days = isset($validated['absent_days']) ? (int) $validated['absent_days'] : 0;
 
         /** @var class-string<Model> $userModel */
-        $userModel = (string) config('rehla.user_model', 'App\\Models\\User');
+        $userModel = (string) config('stepwise.user_model', 'App\\Models\\User');
 
         if (! class_exists($userModel) || ! is_subclass_of($userModel, Model::class)) {
             throw ConfigurationException::userModelMissing($userModel);
@@ -61,15 +61,15 @@ final class DashboardController
             $cutoff = now()->subDays($days);
             $morphClass = $userInstance->getMorphClass();
 
-            $query->leftJoin('rehla_activity', static function ($join) use ($morphClass, $table, $keyName): void {
-                $join->on('rehla_activity.trackable_id', '=', $table.'.'.$keyName)
-                    ->where('rehla_activity.trackable_type', '=', $morphClass);
+            $query->leftJoin('stepwise_activity', static function ($join) use ($morphClass, $table, $keyName): void {
+                $join->on('stepwise_activity.trackable_id', '=', $table.'.'.$keyName)
+                    ->where('stepwise_activity.trackable_type', '=', $morphClass);
             });
 
             $query->where(static function ($outer) use ($cutoff, $table): void {
-                $outer->where('rehla_activity.last_seen_at', '<=', $cutoff)
+                $outer->where('stepwise_activity.last_seen_at', '<=', $cutoff)
                     ->orWhere(static function ($inner) use ($cutoff, $table): void {
-                        $inner->whereNull('rehla_activity.last_seen_at')
+                        $inner->whereNull('stepwise_activity.last_seen_at')
                             ->where($table.'.created_at', '<=', $cutoff);
                     });
             });
@@ -79,36 +79,36 @@ final class DashboardController
 
         $summaries = $progress->summarizeMany($users->items(), $journey);
 
-        $templates = RehlaTemplate::query()
+        $templates = StepwiseTemplate::query()
             ->where(static function ($q) use ($journey): void {
                 $q->whereNull('journey')->orWhere('journey', $journey);
             })
             ->orderBy('title')
             ->get();
 
-        $nameAttribute = (string) config('rehla.name_attribute', 'name');
-        $phoneAttribute = (string) config('rehla.phone_attribute', 'phone');
-        $countryCode = config('rehla.whatsapp.default_country_code');
+        $nameAttribute = (string) config('stepwise.name_attribute', 'name');
+        $phoneAttribute = (string) config('stepwise.phone_attribute', 'phone');
+        $countryCode = config('stepwise.whatsapp.default_country_code');
         $countryCode = is_string($countryCode) ? $countryCode : null;
 
         /** @var array<string, string> $userColumns */
-        $userColumns = (array) config('rehla.user_columns', []);
+        $userColumns = (array) config('stepwise.user_columns', []);
 
         $ids = array_map(static fn (Model $user): mixed => $user->getKey(), $users->items());
 
-        $lastSeen = RehlaActivity::query()
+        $lastSeen = StepwiseActivity::query()
             ->where('trackable_type', $userInstance->getMorphClass())
             ->whereIn('trackable_id', $ids)
             ->pluck('last_seen_at', 'trackable_id');
 
-        $lastFollowUps = RehlaFollowUp::query()
+        $lastFollowUps = StepwiseFollowUp::query()
             ->where('trackable_type', $userInstance->getMorphClass())
             ->whereIn('trackable_id', $ids)
-            ->where('status', RehlaFollowUp::STATUS_SENT)
+            ->where('status', StepwiseFollowUp::STATUS_SENT)
             ->selectRaw('trackable_id, MAX(sent_at) as last_at')
             ->groupBy('trackable_id')
             ->get()
-            ->mapWithKeys(static fn (RehlaFollowUp $row): array => [
+            ->mapWithKeys(static fn (StepwiseFollowUp $row): array => [
                 $row->trackable_id => Carbon::parse($row->getAttribute('last_at')),
             ])
             ->all();
@@ -124,7 +124,7 @@ final class DashboardController
             $phones[$key] = WhatsAppLink::normalizeNumber(is_string($phone) || is_int($phone) ? (string) $phone : null, $countryCode);
         }
 
-        return view('rehla::dashboard', [
+        return view('stepwise::dashboard', [
             'journeys' => $journeys,
             'journey' => $journey,
             'steps' => $journeys->steps($journey),
@@ -137,8 +137,8 @@ final class DashboardController
             'lastSeen' => $lastSeen,
             'lastFollowUps' => $lastFollowUps,
             'optedOut' => app(ConsentManager::class)->optedOutAmong($userInstance, $ids),
-            'confirmSent' => (bool) config('rehla.follow_up.confirm_sent', true),
-            'warnWithinHours' => max(0, (int) config('rehla.follow_up.warn_within_hours', 24)),
+            'confirmSent' => (bool) config('stepwise.follow_up.confirm_sent', true),
+            'warnWithinHours' => max(0, (int) config('stepwise.follow_up.warn_within_hours', 24)),
             'nameAttribute' => $nameAttribute,
             'userColumns' => $userColumns,
         ]);

@@ -2,55 +2,55 @@
 
 declare(strict_types=1);
 
-use Rehla\Enums\TemplateType;
-use Rehla\Models\RehlaTemplate;
+use Stepwise\Enums\TemplateType;
+use Stepwise\Models\StepwiseTemplate;
 
 beforeEach(function () {
     $this->allowPanel();
 });
 
 it('requires authorization for template pages', function () {
-    config()->set('rehla.panel.gate', 'undefined-ability');
+    config()->set('stepwise.panel.gate', 'undefined-ability');
 
-    $this->get('/rehla/templates')->assertForbidden();
-    $this->post('/rehla/templates', [])->assertForbidden();
+    $this->get('/stepwise/templates')->assertForbidden();
+    $this->post('/stepwise/templates', [])->assertForbidden();
 });
 
 it('lists templates', function () {
-    RehlaTemplate::query()->create([
+    StepwiseTemplate::query()->create([
         'title' => 'رسالة ترحيب', 'content' => 'أهلاً بيك',
         'journey' => null, 'step' => null, 'type' => TemplateType::EncourageStart,
     ]);
 
-    $this->get('/rehla/templates')->assertOk()->assertSee('رسالة ترحيب');
+    $this->get('/stepwise/templates')->assertOk()->assertSee('رسالة ترحيب');
 });
 
 it('creates a step-bound template', function () {
-    $this->post('/rehla/templates', [
+    $this->post('/stepwise/templates', [
         'title' => 'كمّل البروفايل',
         'content' => 'باقيلك خطوة واحدة',
         'journey' => 'default',
         'step' => 'profile',
         'type' => 'encourage_continue',
-    ])->assertRedirect(route('rehla.templates.index'));
+    ])->assertRedirect(route('stepwise.templates.index'));
 
-    $template = RehlaTemplate::query()->sole();
+    $template = StepwiseTemplate::query()->sole();
     expect($template->type)->toBe(TemplateType::EncourageContinue)
         ->and($template->journey)->toBe('default')
         ->and($template->step)->toBe('profile');
 });
 
 it('creates a general template without journey or step', function () {
-    $this->post('/rehla/templates', [
+    $this->post('/stepwise/templates', [
         'title' => 'عام', 'content' => 'رسالة عامة',
         'journey' => '', 'step' => '', 'type' => 'encourage_start',
     ])->assertRedirect();
 
-    expect(RehlaTemplate::query()->sole()->journey)->toBeNull();
+    expect(StepwiseTemplate::query()->sole()->journey)->toBeNull();
 });
 
 it('rejects invalid payloads', function (array $payload, string $field) {
-    $this->post('/rehla/templates', $payload)->assertSessionHasErrors($field);
+    $this->post('/stepwise/templates', $payload)->assertSessionHasErrors($field);
 })->with([
     'missing title' => [['content' => 'x', 'type' => 'encourage_start'], 'title'],
     'missing content' => [['title' => 'x', 'type' => 'encourage_start'], 'content'],
@@ -61,14 +61,14 @@ it('rejects invalid payloads', function (array $payload, string $field) {
 ]);
 
 it('updates a template', function () {
-    $template = RehlaTemplate::query()->create([
+    $template = StepwiseTemplate::query()->create([
         'title' => 'قديم', 'content' => 'قديم', 'type' => TemplateType::EncourageStart,
     ]);
 
-    $this->put("/rehla/templates/{$template->id}", [
+    $this->put("/stepwise/templates/{$template->id}", [
         'title' => 'جديد', 'content' => 'جديد', 'type' => 'encourage_continue',
         'journey' => 'default', 'step' => 'account',
-    ])->assertRedirect(route('rehla.templates.index'));
+    ])->assertRedirect(route('stepwise.templates.index'));
 
     $template->refresh();
     expect($template->title)->toBe('جديد')
@@ -76,21 +76,21 @@ it('updates a template', function () {
 });
 
 it('deletes a template', function () {
-    $template = RehlaTemplate::query()->create([
+    $template = StepwiseTemplate::query()->create([
         'title' => 'x', 'content' => 'y', 'type' => TemplateType::EncourageStart,
     ]);
 
-    $this->delete("/rehla/templates/{$template->id}")->assertRedirect(route('rehla.templates.index'));
+    $this->delete("/stepwise/templates/{$template->id}")->assertRedirect(route('stepwise.templates.index'));
 
-    expect(RehlaTemplate::query()->count())->toBe(0);
+    expect(StepwiseTemplate::query()->count())->toBe(0);
 });
 
 it('renders the create and edit forms', function () {
-    $template = RehlaTemplate::query()->create([
+    $template = StepwiseTemplate::query()->create([
         'title' => 'x', 'content' => 'y', 'type' => TemplateType::EncourageStart,
         'journey' => 'default', 'step' => 'profile',
     ]);
 
-    $this->get('/rehla/templates/create')->assertOk()->assertSee('Complete the profile');
-    $this->get("/rehla/templates/{$template->id}/edit")->assertOk()->assertSee('value="x"', false);
+    $this->get('/stepwise/templates/create')->assertOk()->assertSee('Complete the profile');
+    $this->get("/stepwise/templates/{$template->id}/edit")->assertOk()->assertSee('value="x"', false);
 });

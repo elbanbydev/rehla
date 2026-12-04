@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Models;
+namespace Stepwise\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -14,9 +14,9 @@ use Illuminate\Support\Carbon;
  * @property int $trackable_id
  * @property Carbon $last_seen_at
  */
-final class RehlaActivity extends Model
+final class StepwiseActivity extends Model
 {
-    protected $table = 'rehla_activity';
+    protected $table = 'stepwise_activity';
 
     /** @var list<string> */
     protected $fillable = [

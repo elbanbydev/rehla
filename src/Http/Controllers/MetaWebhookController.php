@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Http\Controllers;
+namespace Stepwise\Http\Controllers;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Rehla\Automation\OutboundMessage;
-use Rehla\Automation\ProviderManager;
-use Rehla\Models\RehlaFollowUp;
-use Rehla\Services\ConsentManager;
-use Rehla\Services\WhatsAppLink;
+use Stepwise\Automation\OutboundMessage;
+use Stepwise\Automation\ProviderManager;
+use Stepwise\Models\StepwiseFollowUp;
+use Stepwise\Services\ConsentManager;
+use Stepwise\Services\WhatsAppLink;
 use Throwable;
 
 /**
@@ -24,7 +24,7 @@ final class MetaWebhookController
 
     public function verify(Request $request): Response
     {
-        $token = (string) config('rehla.automation.providers.meta.verify_token', '');
+        $token = (string) config('stepwise.automation.providers.meta.verify_token', '');
         $given = $request->query('hub_verify_token', $request->query('hub.verify_token'));
         $challenge = $request->query('hub_challenge', $request->query('hub.challenge'));
         $mode = $request->query('hub_mode', $request->query('hub.mode'));
@@ -38,7 +38,7 @@ final class MetaWebhookController
 
     public function receive(Request $request, ConsentManager $consent, ProviderManager $providers): Response
     {
-        $secret = (string) config('rehla.automation.providers.meta.app_secret', '');
+        $secret = (string) config('stepwise.automation.providers.meta.app_secret', '');
         $signature = (string) $request->header('X-Hub-Signature-256', '');
         $expected = 'sha256='.hash_hmac('sha256', $request->getContent(), $secret);
 
@@ -85,7 +85,7 @@ final class MetaWebhookController
             return;
         }
 
-        $followUp = RehlaFollowUp::query()->where('provider_message_id', $id)->first();
+        $followUp = StepwiseFollowUp::query()->where('provider_message_id', $id)->first();
 
         if ($followUp === null) {
             return;
@@ -100,7 +100,7 @@ final class MetaWebhookController
 
             $error = is_array($status['errors'][0] ?? null) ? $status['errors'][0] : [];
             $followUp->forceFill([
-                'status' => RehlaFollowUp::STATUS_FAILED,
+                'status' => StepwiseFollowUp::STATUS_FAILED,
                 'delivery_status' => 'failed',
                 'error_code' => isset($error['code']) && is_scalar($error['code']) ? (string) $error['code'] : null,
                 'error_message' => isset($error['title']) && is_string($error['title']) ? mb_substr($error['title'], 0, 1000) : null,
@@ -132,8 +132,8 @@ final class MetaWebhookController
         }
 
         $normalized = $this->normalizeKeyword($text);
-        $stop = $this->keywords('rehla.webhooks.stop_keywords');
-        $start = $this->keywords('rehla.webhooks.start_keywords');
+        $stop = $this->keywords('stepwise.webhooks.stop_keywords');
+        $start = $this->keywords('stepwise.webhooks.start_keywords');
         $isStop = in_array($normalized, $stop, true);
         $isStart = in_array($normalized, $start, true);
 
@@ -149,13 +149,13 @@ final class MetaWebhookController
 
         if ($isStop) {
             $consent->optOut($user, 'whatsapp_reply', 'Inbound keyword: '.mb_substr($text, 0, 100));
-            $this->reply($providers, $from, config('rehla.webhooks.stop_reply'));
+            $this->reply($providers, $from, config('stepwise.webhooks.stop_reply'));
 
             return;
         }
 
         $consent->optIn($user, 'whatsapp_reply', 'Inbound keyword: '.mb_substr($text, 0, 100));
-        $this->reply($providers, $from, config('rehla.webhooks.start_reply'));
+        $this->reply($providers, $from, config('stepwise.webhooks.start_reply'));
     }
 
     private function reply(ProviderManager $providers, string $to, mixed $text): void
@@ -198,7 +198,7 @@ final class MetaWebhookController
     private function findUser(string $from): ?Model
     {
         /** @var class-string<Model> $userModel */
-        $userModel = (string) config('rehla.user_model', 'App\\Models\\User');
+        $userModel = (string) config('stepwise.user_model', 'App\\Models\\User');
 
         if (! class_exists($userModel) || ! is_subclass_of($userModel, Model::class)) {
             return null;
@@ -210,8 +210,8 @@ final class MetaWebhookController
             return null;
         }
 
-        $attribute = (string) config('rehla.phone_attribute', 'phone');
-        $country = (string) config('rehla.whatsapp.default_country_code', '');
+        $attribute = (string) config('stepwise.phone_attribute', 'phone');
+        $country = (string) config('stepwise.whatsapp.default_country_code', '');
         $tail = substr($digits, -8);
 
         // The stored number may be local (0107...) or international (2010...):

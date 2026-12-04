@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
-use Rehla\Enums\StepStatus;
-use Rehla\Events\StepCompleted;
-use Rehla\Events\StepStarted;
-use Rehla\Exceptions\ConfigurationException;
-use Rehla\Facades\Rehla;
-use Rehla\Models\RehlaActivity;
-use Rehla\Models\RehlaStepProgress;
+use Stepwise\Enums\StepStatus;
+use Stepwise\Events\StepCompleted;
+use Stepwise\Events\StepStarted;
+use Stepwise\Exceptions\ConfigurationException;
+use Stepwise\Facades\Stepwise;
+use Stepwise\Models\StepwiseActivity;
+use Stepwise\Models\StepwiseStepProgress;
 
 it('treats an externally created row as the winner on start', function () {
     Event::fake([StepStarted::class, StepCompleted::class]);
     $user = $this->makeUser();
 
-    RehlaStepProgress::query()->create([
+    StepwiseStepProgress::query()->create([
         'trackable_type' => $user->getMorphClass(),
         'trackable_id' => $user->getKey(),
         'journey' => 'default',
@@ -25,10 +25,10 @@ it('treats an externally created row as the winner on start', function () {
         'started_at' => now(),
     ]);
 
-    $progress = Rehla::start($user, 'account');
+    $progress = Stepwise::start($user, 'account');
 
     expect($progress->status)->toBe(StepStatus::Started)
-        ->and(RehlaStepProgress::query()->count())->toBe(1);
+        ->and(StepwiseStepProgress::query()->count())->toBe(1);
     Event::assertNotDispatched(StepStarted::class);
     Event::assertNotDispatched(StepCompleted::class);
 });
@@ -37,7 +37,7 @@ it('does not double-fire StepCompleted when the row was completed externally', f
     Event::fake([StepStarted::class, StepCompleted::class]);
     $user = $this->makeUser();
 
-    RehlaStepProgress::query()->create([
+    StepwiseStepProgress::query()->create([
         'trackable_type' => $user->getMorphClass(),
         'trackable_id' => $user->getKey(),
         'journey' => 'default',
@@ -47,10 +47,10 @@ it('does not double-fire StepCompleted when the row was completed externally', f
         'completed_at' => now(),
     ]);
 
-    $progress = Rehla::complete($user, 'account');
+    $progress = Stepwise::complete($user, 'account');
 
     expect($progress->status)->toBe(StepStatus::Completed)
-        ->and(RehlaStepProgress::query()->count())->toBe(1);
+        ->and(StepwiseStepProgress::query()->count())->toBe(1);
     Event::assertNotDispatched(StepStarted::class);
     Event::assertNotDispatched(StepCompleted::class);
 });
@@ -58,7 +58,7 @@ it('does not double-fire StepCompleted when the row was completed externally', f
 it('completes a row that appeared as started between check and write', function () {
     $user = $this->makeUser();
 
-    RehlaStepProgress::query()->create([
+    StepwiseStepProgress::query()->create([
         'trackable_type' => $user->getMorphClass(),
         'trackable_id' => $user->getKey(),
         'journey' => 'default',
@@ -67,46 +67,46 @@ it('completes a row that appeared as started between check and write', function 
         'started_at' => now(),
     ]);
 
-    $progress = Rehla::complete($user, 'profile');
+    $progress = Stepwise::complete($user, 'profile');
 
     expect($progress->status)->toBe(StepStatus::Completed)
-        ->and(RehlaStepProgress::query()->count())->toBe(1);
+        ->and(StepwiseStepProgress::query()->count())->toBe(1);
 });
 
 it('fails loudly when the configured user model does not exist', function () {
-    Gate::define('viewRehla', static fn ($user = null): bool => $user !== null);
+    Gate::define('viewStepwise', static fn ($user = null): bool => $user !== null);
     $this->actingAs($this->makeUser());
-    config()->set('rehla.user_model', 'App\\Models\\Nope');
+    config()->set('stepwise.user_model', 'App\\Models\\Nope');
 
     $this->withoutExceptionHandling();
-    $this->get('/rehla');
+    $this->get('/stepwise');
 })->throws(ConfigurationException::class);
 
 it('forgets a user completely', function () {
     $user = $this->makeUser();
-    Rehla::complete($user, 'account');
-    Rehla::start($user, 'store', 'sell');
-    Rehla::recordVisit($user);
+    Stepwise::complete($user, 'account');
+    Stepwise::start($user, 'store', 'sell');
+    Stepwise::recordVisit($user);
 
-    Rehla::forget($user);
+    Stepwise::forget($user);
 
-    expect(RehlaStepProgress::query()->count())->toBe(0)
-        ->and(RehlaActivity::query()->count())->toBe(0);
+    expect(StepwiseStepProgress::query()->count())->toBe(0)
+        ->and(StepwiseActivity::query()->count())->toBe(0);
 });
 
 it('reports per-step funnel counts', function () {
     $ahmed = $this->makeUser();
     $mona = $this->makeUser();
 
-    Rehla::complete($ahmed, 'account');
-    Rehla::complete($mona, 'account');
-    Rehla::complete($ahmed, 'profile');
-    Rehla::start($mona, 'profile');
+    Stepwise::complete($ahmed, 'account');
+    Stepwise::complete($mona, 'account');
+    Stepwise::complete($ahmed, 'profile');
+    Stepwise::start($mona, 'profile');
 
-    $this->artisan('rehla:report')
+    $this->artisan('stepwise:report')
         ->expectsOutputToContain('Main journey (default) — 2 users')
         ->expectsOutputToContain('first-order')
         ->assertExitCode(0);
 
-    $this->artisan('rehla:report', ['journey' => 'nope'])->assertExitCode(1);
+    $this->artisan('stepwise:report', ['journey' => 'nope'])->assertExitCode(1);
 });

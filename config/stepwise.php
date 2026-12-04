@@ -5,10 +5,10 @@ declare(strict_types=1);
 return [
 
     /*
-    | The Eloquent model that moves through the journey. Rehla never
+    | The Eloquent model that moves through the journey. Stepwise never
     | migrates this model's table; it keeps its own tables instead.
     */
-    'user_model' => env('REHLA_USER_MODEL', 'App\\Models\\User'),
+    'user_model' => env('STEPWISE_USER_MODEL', 'App\\Models\\User'),
 
     /*
     | Attributes used in the panel: the display name and the WhatsApp
@@ -44,7 +44,7 @@ return [
     ],
 
     /*
-    | Last-visit tracking. Add the `rehla.activity` middleware alias to
+    | Last-visit tracking. Add the `stepwise.activity` middleware alias to
     | your web (and/or api) middleware group. Writes are throttled so a
     | busy user costs at most one write per throttle window.
     */
@@ -56,13 +56,13 @@ return [
     /*
     | The admin panel. It stays closed (403) until you name a Gate
     | ability in `panel.gate` and define it in your AuthServiceProvider:
-    | Gate::define('viewRehla', fn (User $user) => $user->isAdmin());
+    | Gate::define('viewStepwise', fn (User $user) => $user->isAdmin());
     */
     'panel' => [
         'enabled' => true,
-        'path' => 'rehla',
+        'path' => 'stepwise',
         'middleware' => ['web'],
-        'gate' => 'viewRehla',
+        'gate' => 'viewStepwise',
         // Show the Automation tab (rules, dry-run preview, history). false
         // hides it and closes its routes; rules still work from config.
         'automation_tab' => true,
@@ -93,23 +93,23 @@ return [
     | window, so automatic nudges need an approved template.
     */
     'automation' => [
-        'enabled' => (bool) env('REHLA_AUTOMATION_ENABLED', false),
-        'provider' => env('REHLA_AUTOMATION_PROVIDER', 'log'),
+        'enabled' => (bool) env('STEPWISE_AUTOMATION_ENABLED', false),
+        'provider' => env('STEPWISE_AUTOMATION_PROVIDER', 'log'),
 
         'providers' => [
             'log' => ['driver' => 'log', 'channel' => null],
 
             'meta' => [
                 'driver' => 'meta',
-                'phone_number_id' => env('REHLA_META_PHONE_NUMBER_ID'),
-                'access_token' => env('REHLA_META_ACCESS_TOKEN'),
-                'api_version' => env('REHLA_META_API_VERSION', 'v21.0'),
-                'language' => env('REHLA_META_TEMPLATE_LANGUAGE', 'ar'),
+                'phone_number_id' => env('STEPWISE_META_PHONE_NUMBER_ID'),
+                'access_token' => env('STEPWISE_META_ACCESS_TOKEN'),
+                'api_version' => env('STEPWISE_META_API_VERSION', 'v21.0'),
+                'language' => env('STEPWISE_META_TEMPLATE_LANGUAGE', 'ar'),
                 'timeout' => 15,
                 // For the webhook below: the token you type in Meta's webhook
                 // setup, and your Meta app secret (checks the signature).
-                'verify_token' => env('REHLA_META_VERIFY_TOKEN'),
-                'app_secret' => env('REHLA_META_APP_SECRET'),
+                'verify_token' => env('STEPWISE_META_VERIFY_TOKEN'),
+                'app_secret' => env('STEPWISE_META_APP_SECRET'),
             ],
 
             // Any service that takes an HTTP request. Body values may use
@@ -117,7 +117,7 @@ return [
             // a value of exactly {params} becomes the template parameter list.
             'http' => [
                 'driver' => 'http',
-                'url' => env('REHLA_HTTP_URL'),
+                'url' => env('STEPWISE_HTTP_URL'),
                 'method' => 'POST',
                 'headers' => [],
                 'body' => ['to' => '{phone}', 'text' => '{message}'],
@@ -131,7 +131,7 @@ return [
         // A queued send whose job never ran (stopped worker, lost queue) is
         // cancelled after this many hours so it cannot block the user. 0 = never.
         'stale_queued_hours' => 24,
-        // `php artisan rehla:prune` deletes finished automatic sends older
+        // `php artisan stepwise:prune` deletes finished automatic sends older
         // than this many days. null/0 = keep everything.
         'retention_days' => null,
 
@@ -178,9 +178,9 @@ return [
     | Consent for automatic messages. Meta requires the user's opt-in.
     | required: false lets automation message users without a record
     |   (an opt-out always blocks, whatever this says).
-    | source: "table" (Rehla::consent()->optIn($user)), "attribute" (a
+    | source: "table" (Stepwise::consent()->optIn($user)), "attribute" (a
     |   truthy column or accessor named in `attribute`), or "resolver"
-    |   (an invokable class implementing Rehla\Contracts\ConsentResolver).
+    |   (an invokable class implementing Stepwise\Contracts\ConsentResolver).
     */
     'consent' => [
         'required' => true,
@@ -199,7 +199,7 @@ return [
     | match (allowed because the user just wrote to you); null = silent.
     */
     'webhooks' => [
-        'path' => 'rehla/webhooks/meta',
+        'path' => 'stepwise/webhooks/meta',
         'middleware' => ['api'],
         'stop_keywords' => ['stop', 'unsubscribe', 'إيقاف', 'توقف', 'إلغاء الاشتراك'],
         'start_keywords' => [],
@@ -212,7 +212,7 @@ return [
     | without "+". Local numbers (leading 0) get the country code.
     */
     'whatsapp' => [
-        'default_country_code' => env('REHLA_WHATSAPP_COUNTRY_CODE', '20'),
+        'default_country_code' => env('STEPWISE_WHATSAPP_COUNTRY_CODE', '20'),
     ],
 
 ];

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Services;
+namespace Stepwise\Services;
 
-use Rehla\Exceptions\UnknownJourneyException;
-use Rehla\Exceptions\UnknownStepException;
+use Stepwise\Exceptions\UnknownJourneyException;
+use Stepwise\Exceptions\UnknownStepException;
 
 /**
- * Reads and validates the journeys defined in the rehla.journeys config.
+ * Reads and validates the journeys defined in the stepwise.journeys config.
  */
 final class JourneyRegistry
 {
@@ -16,7 +16,7 @@ final class JourneyRegistry
     private array $journeys = [];
 
     /**
-     * @param  array<array-key, mixed>  $config  The rehla.journeys config value.
+     * @param  array<array-key, mixed>  $config  The stepwise.journeys config value.
      */
     public function __construct(array $config)
     {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Automation;
+namespace Stepwise\Automation;
 
 /**
  * What one engine run decided. In a dry run nothing is queued.

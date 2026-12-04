@@ -20,7 +20,7 @@ return [
     'last_visit' => 'Last visit',
     'last_followup' => 'Last follow-up',
     'never_followup' => 'Never',
-    'missing_tables' => 'Rehla tables are missing. Run: php artisan rehla:install',
+    'missing_tables' => 'Stepwise tables are missing. Run: php artisan stepwise:install',
     'confirm' => [
         'question' => 'Did you actually send it in WhatsApp?',
         'actual_text' => 'The text you actually sent',
@@ -86,7 +86,7 @@ return [
         'encourage_start' => 'Encourage to start the step',
     ],
     'validation' => [
-        'unknown_journey' => 'This journey is not defined in the rehla.journeys config.',
+        'unknown_journey' => 'This journey is not defined in the stepwise.journeys config.',
         'opted_out' => 'This user opted out of WhatsApp messages.',
         'unknown_user' => 'This user does not exist.',
         'unknown_step' => 'This step is not defined in the chosen journey.',
@@ -119,7 +119,7 @@ return [
         'empty' => 'No rules yet.',
         'no_history' => 'No automatic messages yet.',
         'confirm_delete' => 'Delete this rule?',
-        'disabled_notice' => 'Automation is off (rehla.automation.enabled). Rules are kept but nothing will be sent.',
+        'disabled_notice' => 'Automation is off (stepwise.automation.enabled). Rules are kept but nothing will be sent.',
         'provider_hint' => 'Provider: :provider',
         'any_step' => 'The step they are due on',
         'after' => 'After',

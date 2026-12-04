@@ -14,7 +14,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('rehla_follow_ups', function (Blueprint $table): void {
+        // Already there: an install upgraded from the former Rehla package.
+        if (Schema::hasColumn('stepwise_follow_ups', 'status')) {
+            return;
+        }
+
+        Schema::table('stepwise_follow_ups', function (Blueprint $table): void {
             $table->string('status', 16)->default('opened')->after('channel');
             $table->timestamp('sent_at')->nullable()->after('status');
         });
@@ -22,7 +27,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('rehla_follow_ups', function (Blueprint $table): void {
+        Schema::table('stepwise_follow_ups', function (Blueprint $table): void {
             $table->dropColumn(['status', 'sent_at']);
         });
     }

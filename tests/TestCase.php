@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Tests;
+namespace Stepwise\Tests;
 
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Orchestra\Testbench\TestCase as Orchestra;
-use Rehla\RehlaServiceProvider;
+use Stepwise\StepwiseServiceProvider;
 
 abstract class TestCase extends Orchestra
 {
     protected function getPackageProviders($app): array
     {
-        return [RehlaServiceProvider::class];
+        return [StepwiseServiceProvider::class];
     }
 
     protected function defineEnvironment($app): void
@@ -22,8 +22,8 @@ abstract class TestCase extends Orchestra
         $app['config']->set('database.default', 'testing');
         $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('a', 32)));
         $app['config']->set('auth.providers.users.model', Fixtures\User::class);
-        $app['config']->set('rehla.user_model', Fixtures\User::class);
-        $app['config']->set('rehla.journeys', [
+        $app['config']->set('stepwise.user_model', Fixtures\User::class);
+        $app['config']->set('stepwise.journeys', [
             'default' => [
                 'label' => 'Main journey',
                 'steps' => [
@@ -40,9 +40,9 @@ abstract class TestCase extends Orchestra
                 ],
             ],
         ]);
-        $app['config']->set('rehla.panel.gate', 'viewRehla');
-        $app['config']->set('rehla.automation.providers.meta.verify_token', 'vt');
-        $app['config']->set('rehla.automation.providers.meta.app_secret', 'shh');
+        $app['config']->set('stepwise.panel.gate', 'viewStepwise');
+        $app['config']->set('stepwise.automation.providers.meta.verify_token', 'vt');
+        $app['config']->set('stepwise.automation.providers.meta.app_secret', 'shh');
     }
 
     protected function defineDatabaseMigrations(): void
@@ -61,7 +61,7 @@ abstract class TestCase extends Orchestra
      */
     protected function allowPanel(): Fixtures\User
     {
-        Gate::define('viewRehla', static fn ($user = null): bool => $user !== null);
+        Gate::define('viewStepwise', static fn ($user = null): bool => $user !== null);
 
         $user = $this->makeUser();
         $this->actingAs($user);

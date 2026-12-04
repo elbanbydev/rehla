@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Automation;
+namespace Stepwise\Automation;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Config;
-use Rehla\Exceptions\AutomationException;
-use Rehla\Jobs\SendAutomatedFollowUp;
-use Rehla\Models\RehlaFollowUp;
-use Rehla\Services\ConsentManager;
-use Rehla\Services\WhatsAppLink;
+use Stepwise\Exceptions\AutomationException;
+use Stepwise\Jobs\SendAutomatedFollowUp;
+use Stepwise\Models\StepwiseFollowUp;
+use Stepwise\Services\ConsentManager;
+use Stepwise\Services\WhatsAppLink;
 
 /**
  * Queues one automatic WhatsApp message and records it in the same
@@ -35,9 +35,9 @@ final class FollowUpSender
      *     provider_template?: array{name: string, language?: string|null, params?: list<string>}|null,
      * }  $options
      */
-    public function queue(Model $user, string $message, array $options = []): RehlaFollowUp
+    public function queue(Model $user, string $message, array $options = []): StepwiseFollowUp
     {
-        if (! (bool) Config::get('rehla.automation.enabled', false)) {
+        if (! (bool) Config::get('stepwise.automation.enabled', false)) {
             throw AutomationException::disabled();
         }
 
@@ -48,18 +48,18 @@ final class FollowUpSender
         $key = $options['idempotency_key'] ?? null;
 
         if ($key !== null) {
-            $existing = RehlaFollowUp::query()->where('idempotency_key', $key)->first();
+            $existing = StepwiseFollowUp::query()->where('idempotency_key', $key)->first();
 
             if ($existing !== null) {
                 return $existing;
             }
         }
 
-        $phoneAttribute = (string) Config::get('rehla.phone_attribute', 'phone');
+        $phoneAttribute = (string) Config::get('stepwise.phone_attribute', 'phone');
         $raw = $user->getAttribute($phoneAttribute);
         $phone = WhatsAppLink::normalizeNumber(
             is_string($raw) ? $raw : null,
-            (string) Config::get('rehla.whatsapp.default_country_code', ''),
+            (string) Config::get('stepwise.whatsapp.default_country_code', ''),
         );
 
         if ($phone === null) {
@@ -69,7 +69,7 @@ final class FollowUpSender
         $providerTemplate = $options['provider_template'] ?? null;
 
         try {
-            $followUp = RehlaFollowUp::query()->create([
+            $followUp = StepwiseFollowUp::query()->create([
                 'trackable_type' => $user->getMorphClass(),
                 'trackable_id' => $user->getKey(),
                 'sender_name' => 'Automation',
@@ -79,8 +79,8 @@ final class FollowUpSender
                 'step' => $options['step'] ?? null,
                 'message' => $message,
                 'channel' => 'whatsapp',
-                'status' => RehlaFollowUp::STATUS_QUEUED,
-                'source' => RehlaFollowUp::SOURCE_AUTOMATION,
+                'status' => StepwiseFollowUp::STATUS_QUEUED,
+                'source' => StepwiseFollowUp::SOURCE_AUTOMATION,
                 'rule_id' => $options['rule_id'] ?? null,
                 'provider' => $this->providers->defaultName(),
                 'idempotency_key' => $key,
@@ -93,7 +93,7 @@ final class FollowUpSender
             ]);
         } catch (UniqueConstraintViolationException $e) {
             // Two runs raced on the same idempotency key: the other one won.
-            $existing = $key !== null ? RehlaFollowUp::query()->where('idempotency_key', $key)->first() : null;
+            $existing = $key !== null ? StepwiseFollowUp::query()->where('idempotency_key', $key)->first() : null;
 
             if ($existing === null) {
                 throw $e;
@@ -103,8 +103,8 @@ final class FollowUpSender
         }
 
         $job = new SendAutomatedFollowUp((int) $followUp->getKey());
-        $connection = Config::get('rehla.automation.queue.connection');
-        $queue = Config::get('rehla.automation.queue.name');
+        $connection = Config::get('stepwise.automation.queue.connection');
+        $queue = Config::get('stepwise.automation.queue.name');
 
         if (is_string($connection) && $connection !== '') {
             $job->onConnection($connection);

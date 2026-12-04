@@ -1,6 +1,6 @@
 {
-    "name": "elbanbydev/rehla",
-    "description": "Rehla (رحلة) - track where every user is in your site's journey (finished, started, never started), re-engage them with a WhatsApp panel, and optionally send rule-based automatic WhatsApp nudges with consent, quiet hours and a dry run.",
+    "name": "elbanbydev/stepwise",
+    "description": "Stepwise - track where every user is in your site's journey (finished, started, never started), re-engage them with a WhatsApp panel, and optionally send rule-based automatic WhatsApp nudges with consent, quiet hours and a dry run.",
     "keywords": [
         "laravel",
         "user-journey",
@@ -9,7 +9,7 @@
         "user-progress",
         "whatsapp",
         "egypt",
-        "rehla",
+        "stepwise",
         "whatsapp-automation",
         "whatsapp-cloud-api",
         "laravel-package"
@@ -33,21 +33,21 @@
     },
     "autoload": {
         "psr-4": {
-            "Rehla\\": "src/"
+            "Stepwise\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Rehla\\Tests\\": "tests/"
+            "Stepwise\\Tests\\": "tests/"
         }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "Rehla\\RehlaServiceProvider"
+                "Stepwise\\StepwiseServiceProvider"
             ],
             "aliases": {
-                "Rehla": "Rehla\\Facades\\Rehla"
+                "Stepwise": "Stepwise\\Facades\\Stepwise"
             }
         }
     },

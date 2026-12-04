@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Enums;
+namespace Stepwise\Enums;
 
 enum TemplateType: string
 {
@@ -12,8 +12,8 @@ enum TemplateType: string
     public function label(): string
     {
         return match ($this) {
-            self::EncourageContinue => __('rehla::rehla.types.encourage_continue'),
-            self::EncourageStart => __('rehla::rehla.types.encourage_start'),
+            self::EncourageContinue => __('stepwise::stepwise.types.encourage_continue'),
+            self::EncourageStart => __('stepwise::stepwise.types.encourage_start'),
         };
     }
 

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Automation;
+namespace Stepwise\Automation;
 
-use Rehla\Exceptions\AutomationException;
+use Stepwise\Exceptions\AutomationException;
 
 /**
  * Keeps the generic HTTP provider from being pointed at internal services.

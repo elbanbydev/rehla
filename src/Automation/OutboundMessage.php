@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Rehla\Automation;
+namespace Stepwise\Automation;
 
 final readonly class OutboundMessage
 {

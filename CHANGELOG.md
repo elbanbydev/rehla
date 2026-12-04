@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+### Changed (breaking: renamed from Rehla to Stepwise)
+The package is now **Stepwise** (`elbanbydev/stepwise`). Everything that carried the old name changed:
+
+| Was (Rehla) | Now (Stepwise) |
+| --- | --- |
+| Composer `elbanbydev/rehla` | `elbanbydev/stepwise` |
+| Namespace `Rehla\` and facade `Rehla` | `Stepwise\` and `Stepwise` |
+| `config/rehla.php`, config key `rehla.*` | `config/stepwise.php`, `stepwise.*` |
+| Env `REHLA_*` | `STEPWISE_*` |
+| Tables `rehla_*` | `stepwise_*` (renamed for you by an upgrade migration, data kept) |
+| Artisan `rehla:install`, `rehla:report`, `rehla:automate`, `rehla:prune` | `stepwise:install`, `stepwise:report`, `stepwise:automate`, `stepwise:prune` |
+| Panel path `/rehla`, routes `rehla.*` | `/stepwise`, `stepwise.*` |
+| Gate ability `viewRehla` | `viewStepwise` |
+| Webhook path `rehla/webhooks/meta` | `stepwise/webhooks/meta` (update it in Meta's dashboard) |
+| Views and translations `rehla::` | `stepwise::` |
+
+To upgrade: `composer remove elbanbydev/rehla && composer require elbanbydev/stepwise`, rename `config/rehla.php` to `config/stepwise.php` (and its keys' env vars), replace `Rehla\` with `Stepwise\` in your code, update the Gate name and the Meta webhook URL, then run `php artisan migrate`. Your data is kept.
+
+Fresh installs are not affected. The old `elbanbydev/rehla` package and its v0.5.0 tag are no longer maintained.
+
 ## v0.5.0 - 2026-12-03
 
 First tagged release (earlier version headings below are development history and were never tagged). Highlights: automatic WhatsApp sending (rules, consent, webhook, panel tab, dry run, hardening), the "confirm sent" step, the rename to Rehla, and a refreshed package description and README.
